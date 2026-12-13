@@ -51,7 +51,7 @@ class ZT411_60x30mm_300dpi extends Label
     public function getSupportLogo() { return true; }
     public function getSupportTitle() { return true; }
 
-    public function preparePDF(TCPDF $pdf)
+    public function preparePDF(TCPDF $pdf): void
     {
         $pdf->SetMargins(0, 0, 0);
         $pdf->SetAutoPageBreak(false, 0);
