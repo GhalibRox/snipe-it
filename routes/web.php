@@ -1103,3 +1103,8 @@ Route::middleware(['auth'])->get(
 )->name('home')
     ->breadcrumbs(fn (Trail $trail) => $trail->push('Home', route('home'))
     );
+
+// Custom UI additions (asset tree editor, label preview)
+if (file_exists(__DIR__.'/custom.php')) {
+    require __DIR__.'/custom.php';
+}

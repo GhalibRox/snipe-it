@@ -161,65 +161,12 @@
     }
     Chart.defaults.global.defaultFontColor = isDark() ? '#cccccc' : '#666666';
 
-    // ---------------------------
-    // - ASSET STATUS CHART -
-    // ---------------------------
-      var pieChartCanvas = $("#statusPieChart").get(0).getContext("2d");
-      var pieChart = new Chart(pieChartCanvas);
-      var ctx = document.getElementById("statusPieChart");
-      var pieOptions = {
-              // `responsive` + `maintainAspectRatio` are top-level
-              // chart options in Chart.js, not legend options. Before
-              // this fix they were nested under `legend`, which
-              // Chart.js silently ignored, so the pie stayed at its
-              // canvas height="260" attribute and didn't fill its
-              // container. Setting maintainAspectRatio: false lets the
-              // pie fill both dimensions of the .chart-responsive
-              // wrapper the dashboard puts it in.
-              responsive: true,
-              maintainAspectRatio: false,
-              legend: {
-                  position: 'top',
-              },
-              tooltips: {
-                callbacks: {
-                    label: function(tooltipItem, data) {
-                        counts = data.datasets[0].data;
-                        total = 0;
-                        for(var i in counts) {
-                            total += counts[i];
-                        }
-                        prefix = data.labels[tooltipItem.index] || '';
-                        return prefix+" "+Math.round(counts[tooltipItem.index]/total*100)+"%";
-                    }
-                }
-              }
-          };
-
-      $.ajax({
-          type: 'GET',
-          url: '{{ (\App\Models\Setting::getSettings()->dash_chart_type == 'name') ? route('api.statuslabels.assets.byname') : route('api.statuslabels.assets.bytype') }}',
-          headers: {
-              "X-Requested-With": 'XMLHttpRequest',
-              "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
-          },
-          dataType: 'json',
-          success: function (data) {
-              var myPieChart = new Chart(ctx,{
-                  type   : 'pie',
-                  data   : data,
-                  options: pieOptions
-              });
-          },
-          error: function (data) {
-              // window.location.reload(true);
-          },
-      });
-        var last = document.getElementById('statusPieChart').clientWidth;
-        addEventListener('resize', function() {
-        var current = document.getElementById('statusPieChart').clientWidth;
-        if (current != last) location.reload();
-        last = current;
-    });
+    // - ASSET STATUS CHART: rendered by public/js/custom-status-chart.js -
+    window.xStatusChartConfig = {
+        nameUrl: '{{ route('api.statuslabels.assets.byname') }}',
+        typeUrl: '{{ route('api.statuslabels.assets.bytype') }}',
+        mode: '{{ (\App\Models\Setting::getSettings()->dash_chart_type == 'name') ? 'name' : 'type' }}'
+    };
 </script>
+<script src="{{ url('js/custom-status-chart.js') }}?v={{ @filemtime(public_path('js/custom-status-chart.js')) }}" nonce="{{ csrf_token() }}"></script>
 @endpush

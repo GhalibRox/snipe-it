@@ -1,3 +1,6 @@
 * text=auto
 public/js/** binary
 public/css/** binary
+# Hand-written custom assets: keep them diffable (the lines above mark built assets binary)
+public/js/custom-*.js text diff merge
+public/css/custom-*.css text diff merge

@@ -15,6 +15,14 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class AdjustQuantityRequest extends FormRequest
 {
+    // normalise formatted prices ("1,234.50") before the 'numeric' rule runs
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('unit_cost') && ! is_float($this->input('unit_cost')) && preg_match('/^[\d.,]+$/', (string) $this->input('unit_cost'))) {
+            $this->merge(['unit_cost' => Helper::ParseCurrency($this->input('unit_cost'))]);
+        }
+    }
+
     public function authorize(): bool
     {
         return true;

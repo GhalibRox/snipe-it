@@ -57,7 +57,8 @@ class AlertMenu extends Component
         // type at all get an empty bell rather than the component
         // throwing - this is a nav widget that mounts on every page.
         $alert_items = LowStockTransformer::viewableByCaller(
-            Helper::checkLowInventory(),
+            // the global low-stock scan is the expensive part; cache it briefly (per-caller filtering still runs)
+            \Illuminate\Support\Facades\Cache::remember('custom_low_inventory', 120, fn () => Helper::checkLowInventory()),
             auth()->user(),
         );
 

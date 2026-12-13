@@ -7,6 +7,7 @@ use App\Helpers\Helper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AdjustQuantityRequest;
 use App\Http\Requests\ImageUploadRequest;
+use App\Http\Requests\StoreAccessoryRequest;
 use App\Http\Traits\HandlesAdjustQuantity;
 use App\Models\Accessory;
 use App\Models\Company;
@@ -59,7 +60,9 @@ class AccessoriesController extends Controller
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
      */
-    public function store(ImageUploadRequest $request): RedirectResponse
+    // StoreAccessoryRequest runs Helper::ParseCurrency on purchase_cost; with the generic
+    // ImageUploadRequest a price like "1,234.5" was (float)-cast to 1.0
+    public function store(StoreAccessoryRequest $request): RedirectResponse
     {
         $this->authorize(Accessory::class);
 
@@ -199,6 +202,11 @@ class AccessoriesController extends Controller
     {
         $this->authorize('update', $accessory);
 
+        // Edited purchase records (supplier / unit price / date / order #): validate first
+        if (class_exists(\App\Services\Custom\OrderLineEditor::class) && ($customErrors = \App\Services\Custom\OrderLineEditor::validate($request, $accessory))) {
+            return redirect()->back()->withInput()->withErrors($customErrors);
+        }
+
         if ($accessory = Accessory::find($accessory->id)) {
 
             // qty and order_number are intentionally NOT accepted on
@@ -238,6 +246,10 @@ class AccessoriesController extends Controller
             }
 
             if ($accessory->save()) {
+                if (class_exists(\App\Services\Custom\OrderLineEditor::class)) {
+                    \App\Services\Custom\OrderLineEditor::apply($request, $accessory);
+                }
+
                 return Helper::getRedirectOption($request, $accessory->id, 'Accessories')
                     ->with('success', trans('admin/accessories/message.update.success'));
             }
