@@ -26,7 +26,7 @@ class AssetTreeController extends Controller
     public function save(Request $request): JsonResponse
     {
         $data = $request->json()->all();
-        if (! is_array($data) || ! isset($data['groups']) || ! is_array($data['groups'])) {
+        if (! isset($data['groups']) || ! is_array($data['groups'])) {
             return response()->json(['ok' => false, 'message' => 'Invalid tree payload'], 422);
         }
         $saved = AssetTree::save($data);

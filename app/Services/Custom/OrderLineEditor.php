@@ -153,7 +153,7 @@ class OrderLineEditor
                     $changedLines++;
                     $log = new Actionlog;
                     $log->item_type = get_class($item);
-                    $log->item_id = $item->id;
+                    $log->item_id = $item->getKey();
                     $log->created_by = auth()->id();
                     $log->log_meta = json_encode($meta);
                     $log->note = 'Purchase record #'.$line->id.' edited (qty '.$line->qty.')';
