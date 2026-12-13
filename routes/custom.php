@@ -6,6 +6,7 @@
  */
 
 use App\Http\Controllers\Custom\AssetTreeController;
+use App\Http\Controllers\Custom\LowStockController;
 use Illuminate\Support\Facades\Route;
 use Tabuna\Breadcrumbs\Trail;
 
@@ -33,3 +34,7 @@ Route::middleware(['auth', 'authorize:superuser'])->get('admin/label-preview', f
     exit;
 })->name('custom.label-preview');
 
+// Full list behind the "items below minimum quantity" bell (admins)
+Route::middleware(['auth'])->get('low-stock', [LowStockController::class, 'index'])
+    ->name('custom.low-stock')
+    ->breadcrumbs(fn (Trail $trail) => $trail->parent('home')->push('Low stock', route('custom.low-stock')));

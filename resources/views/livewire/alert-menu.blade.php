@@ -46,6 +46,9 @@
                              <= 50, which rendered an empty menu when the
                              count exceeded 50. Slice-then-render shows the
                              first 50 regardless of total. --}}
+                        @if (view()->exists('custom.alert-menu-items'))
+                            @include('custom.alert-menu-items')
+                        @else
                         @foreach (array_slice($alert_items, 0, 50) as $alert_item)
                             <li>
                                 <a href="{{ route($alert_item['type'].'.show', $alert_item['id']) }}">
@@ -67,6 +70,7 @@
                                 </a>
                             </li>
                         @endforeach
+                        @endif
                     </ul>
                 </li>
             @endif
