@@ -340,7 +340,7 @@ class AssetTree
         $counts = self::counts();
         $cats = collect(self::categories())->keyBy('id');
         $statuses = collect(self::statuses())->keyBy('id');
-        $palette = ['#60a5fa', '#34d399', '#f472b6', '#fb923c', '#a78bfa', '#facc15', '#22d3ee', '#f87171', '#4ade80', '#c084fc'];
+        $palette = ['#60a5fa', '#34d399', '#f472b6', '#fb923c', '#2dd4bf', '#facc15', '#22d3ee', '#f87171', '#4ade80', '#a3e635'];
 
         // tech first (Laptops, Monitors, Mobile Devices, ...), then by size within each tier
         $order = collect($counts)->keys()

@@ -7,7 +7,6 @@ use App\Helpers\Helper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AdjustQuantityRequest;
 use App\Http\Requests\ImageUploadRequest;
-use App\Http\Requests\StoreAccessoryRequest;
 use App\Http\Traits\HandlesAdjustQuantity;
 use App\Models\Accessory;
 use App\Models\Company;
@@ -60,9 +59,7 @@ class AccessoriesController extends Controller
      *
      * @author [A. Gianotto] [<snipe@snipe.net>]
      */
-    // StoreAccessoryRequest runs Helper::ParseCurrency on purchase_cost; with the generic
-    // ImageUploadRequest a price like "1,234.5" was (float)-cast to 1.0
-    public function store(StoreAccessoryRequest $request): RedirectResponse
+    public function store(ImageUploadRequest $request): RedirectResponse
     {
         $this->authorize(Accessory::class);
 

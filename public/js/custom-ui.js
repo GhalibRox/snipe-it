@@ -173,11 +173,59 @@
       }, 30);
     });
   }
+  /* ---------------- 4. Instant navigation: prefetch on hover ---------------- */
+  // Speculation Rules (Chrome/Edge): fetch a same-origin page when the pointer rests on its
+  // link (~200 ms), so the click lands on an already-loaded page. GET pages only; anything
+  // that exports, downloads, prints, generates or ends the session is excluded.
+  function addPrefetch() {
+    if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) { return; }
+    if (document.getElementById('custom-prefetch')) { return; }
+    var rules = {
+      prefetch: [{
+        source: 'document',
+        where: { and: [
+          { href_matches: '/*' },
+          { not: { href_matches: [
+            '/logout*', '/*export*', '/*download*', '/*label*', '/*print*', '/*qr_code*', '/*barcode*',
+            '/reports/*', '/import*', '/*delete*', '/*destroy*', '/api/*', '/*.csv', '/*.pdf'
+          ] } },
+          { not: { selector_matches: '[target="_blank"], [download], [data-toggle], [data-method], .no-prefetch' } }
+        ] },
+        eagerness: 'moderate'
+      }]
+    };
+    var s = document.createElement('script');
+    s.type = 'speculationrules';
+    s.id = 'custom-prefetch';
+    var nonced = document.querySelector('script[nonce]');
+    if (nonced && nonced.nonce) { s.nonce = nonced.nonce; }
+    s.textContent = JSON.stringify(rules);
+    document.head.appendChild(s);
+  }
+
+  /* ---------------- 5. Dashboard numbers count up once ---------------- */
+  function countUp() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    document.querySelectorAll('.small-box .inner h3:not([data-custom-counted])').forEach(function (el) {
+      var text = el.textContent.trim();
+      if (!/^[\d,]+$/.test(text)) { return; }
+      var target = parseInt(text.replace(/,/g, ''), 10);
+      el.setAttribute('data-custom-counted', '1');
+      if (!target) { return; }
+      var t0 = performance.now(), dur = 700;
+      (function step(t) {
+        var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * e).toLocaleString('en-US');
+        if (p < 1) { requestAnimationFrame(step); } else { el.textContent = text; }
+      })(t0);
+    });
+  }
+
   var mo = new MutationObserver(function (muts) {
     for (var i = 0; i < muts.length; i++) {
       if (muts[i].addedNodes.length) { clearTimeout(mo.t); mo.t = setTimeout(scan, 120); return; }
     }
   });
-  function start() { scan(); mo.observe(document.body, { childList: true, subtree: true }); }
+  function start() { scan(); addPrefetch(); countUp(); mo.observe(document.body, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
 })();

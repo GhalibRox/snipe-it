@@ -213,7 +213,7 @@ body, .content-wrapper, .box, .small-box, .main-header .navbar, .main-sidebar,
   color: #fff !important;
   border-radius: 10px 0 0 10px !important;
   box-shadow: none !important;
-  transition: background-color .2s var(--x-ease), border-color .2s var(--x-ease), width .3s var(--x-ease);
+  transition: background-color .2s var(--x-ease), border-color .2s var(--x-ease);
 }
 .main-header input[type="text"]::placeholder { color: rgba(255, 255, 255, .6); }
 .main-header .navbar-form .form-control:focus,
@@ -301,12 +301,12 @@ body, .content-wrapper, .box, .small-box, .main-header .navbar, .main-sidebar,
 .sidebar-menu > li:nth-child(10n+2) { --x-tile: #34d399; }
 .sidebar-menu > li:nth-child(10n+3) { --x-tile: #f472b6; }
 .sidebar-menu > li:nth-child(10n+4) { --x-tile: #fb923c; }
-.sidebar-menu > li:nth-child(10n+5) { --x-tile: #a78bfa; }
+.sidebar-menu > li:nth-child(10n+5) { --x-tile: #2dd4bf; }
 .sidebar-menu > li:nth-child(10n+6) { --x-tile: #facc15; }
 .sidebar-menu > li:nth-child(10n+7) { --x-tile: #22d3ee; }
 .sidebar-menu > li:nth-child(10n+8) { --x-tile: #f87171; }
 .sidebar-menu > li:nth-child(10n+9) { --x-tile: #4ade80; }
-.sidebar-menu > li:nth-child(10n+10) { --x-tile: #c084fc; }
+.sidebar-menu > li:nth-child(10n+10) { --x-tile: #a3e635; }
 .sidebar-menu > li.header {
   color: #5d6b84 !important;
   background: transparent !important;
@@ -477,8 +477,8 @@ body, .content-wrapper, .box, .small-box, .main-header .navbar, .main-sidebar,
   transition: transform .6s var(--x-ease);
 }
 .small-box:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 34px -14px var(--x-card, rgba(0, 0, 0, .5)) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -14px var(--x-card, rgba(0, 0, 0, .5)) !important;
 }
 .small-box:hover::after { transform: scale(1.25) translate(-10px, 10px); }
 .small-box > .inner { padding: 18px 20px 14px !important; }
@@ -540,7 +540,7 @@ body, .content-wrapper, .box, .small-box, .main-header .navbar, .main-sidebar,
 .small-box.bg-teal       { --x-card: #0d9488; background: linear-gradient(135deg, #14b8a6 0%, #0d9488 55%, #0f766e 100%) !important; }
 .small-box.bg-maroon     { --x-card: #db2777; background: linear-gradient(135deg, #f43f5e 0%, #db2777 60%, #be185d 100%) !important; }
 .small-box.bg-orange     { --x-card: #ea580c; background: linear-gradient(135deg, #fb923c 0%, #f97316 50%, #ea580c 100%) !important; }
-.small-box.bg-purple     { --x-card: #7c3aed; background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 50%, #7c3aed 100%) !important; }
+.small-box.bg-purple     { --x-card: #0e7490; background: linear-gradient(135deg, #22d3ee 0%, #0891b2 50%, #0e7490 100%) !important; }
 .small-box.bg-yellow     { --x-card: #d97706; background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%) !important; }
 .small-box.bg-light-blue,
 .small-box.bg-aqua,
@@ -729,7 +729,7 @@ html[data-theme="dark"]  { --x-brand-btn: linear-gradient(135deg, #3b82f6, #1d4e
   border-radius: 8px;
   padding: 7px 12px !important;
   color: var(--x-text) !important;
-  transition: background-color .15s var(--x-ease), padding .2s var(--x-ease);
+  transition: background-color .15s var(--x-ease);
 }
 .dropdown-menu > li > a:link,
 .dropdown-menu > li > a:visited,
@@ -879,23 +879,18 @@ html[data-theme="dark"]  { --x-brand-btn: linear-gradient(135deg, #3b82f6, #1d4e
 }
 .login-box .btn-primary { width: 100%; padding: 9px 12px; }
 
-/* ---------- 17. Page-load motion ---------- */
-.content-header { animation: x-fade .35s var(--x-ease) both; }
-section.content > .row > [class*="col-"],
-section.content > .row > div > .box,
-section.content > .box,
-section.content > .nav-tabs-custom {
-  animation: x-rise .5s var(--x-ease) both;
-}
-section.content > .row > [class*="col-"]:nth-child(1) { animation-delay: .02s; }
-section.content > .row > [class*="col-"]:nth-child(2) { animation-delay: .06s; }
-section.content > .row > [class*="col-"]:nth-child(3) { animation-delay: .10s; }
-section.content > .row > [class*="col-"]:nth-child(4) { animation-delay: .14s; }
-section.content > .row > [class*="col-"]:nth-child(5) { animation-delay: .18s; }
-section.content > .row > [class*="col-"]:nth-child(6) { animation-delay: .22s; }
-section.content > .row > [class*="col-"]:nth-child(n+7) { animation-delay: .26s; }
-section.content > .row:nth-child(2) > [class*="col-"] { animation-delay: .2s; }
-section.content > .row:nth-child(n+3) > [class*="col-"] { animation-delay: .28s; }
+/* ---------- 17. Page transitions (replaces per-section fade-ins) ----------
+   Same-origin navigations cross-fade; header and sidebar stay put. Chrome/Edge 126+,
+   other browsers simply navigate as before. */
+@view-transition { navigation: auto; }
+.main-header { view-transition-name: x-header; }
+.main-sidebar { view-transition-name: x-sidebar; }
+::view-transition-group(x-header),
+::view-transition-group(x-sidebar) { animation-duration: 0s; }
+::view-transition-old(root) { animation: x-vt-out .14s var(--x-ease) both; }
+::view-transition-new(root) { animation: x-vt-in .22s var(--x-ease) both; }
+@keyframes x-vt-out { to { opacity: 0; } }
+@keyframes x-vt-in { from { opacity: 0; transform: translateY(6px); } }
 
 @keyframes x-rise {
   from { opacity: 0; transform: translateY(10px); }
@@ -1124,7 +1119,7 @@ body::before {
   background:
     radial-gradient(38% 32% at 18% 22%, color-mix(in srgb, var(--x-accent) 16%, transparent), transparent 70%),
     radial-gradient(34% 30% at 82% 18%, color-mix(in srgb, var(--x-accent-2) 14%, transparent), transparent 70%),
-    radial-gradient(42% 36% at 62% 88%, rgba(168, 85, 247, .11), transparent 70%),
+    radial-gradient(42% 36% at 62% 88%, rgba(20, 184, 166, .10), transparent 70%),
     radial-gradient(30% 26% at 10% 85%, rgba(16, 185, 129, .08), transparent 70%);
   animation: custom-aurora 38s ease-in-out infinite alternate;
   will-change: transform;
@@ -1150,8 +1145,43 @@ body::after {
 }
 @keyframes custom-grid { to { transform: translate3d(24px, 24px, 0); } }
 
+/* ---------- 17k. Interface guidelines (Vercel) ---------- */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] select, html[data-theme="dark"] option { background-color: var(--x-surface); color: var(--x-text); }
+a, button, .btn, [role="button"], .sidebar-menu a, .pagination a { touch-action: manipulation; }
+a:focus-visible, [role="button"]:focus-visible, .sidebar-menu a:focus-visible, .nav-tabs a:focus-visible {
+  outline: 2px solid var(--x-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.modal, .modal-body, .dropdown-menu, .select2-results__options, .navbar-nav > .tasks-menu > .dropdown-menu > li .menu { overscroll-behavior: contain; }
+.table td, .table th, .badge, .label, .pagination { font-variant-numeric: tabular-nums; }
+h1, h2, .box-title, .content-header > h1 { text-wrap: balance; }
+
+/* table loading: thin progress shimmer instead of the "Loading, please wait" panel */
+.bootstrap-table .fixed-table-container .fixed-table-body .fixed-table-loading {
+  background: color-mix(in srgb, var(--x-surface) 55%, transparent) !important;
+  overflow: hidden;
+}
+.bootstrap-table .fixed-table-loading .loading-wrap { opacity: 0; }
+.bootstrap-table .fixed-table-loading.open::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 35%;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--x-accent), transparent);
+  animation: x-progress 1s var(--x-ease) infinite;
+  z-index: 2;
+}
+@keyframes x-progress { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+
 /* ---------- 18. Accessibility: respect reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   *, *::before, *::after {
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;

@@ -20,7 +20,7 @@
   var TOP_N = 8;
   var MIN_SLICE_PCT = 1.5;
   var POP = 9;
-  var PALETTE = ['#6366f1', '#06b6d4', '#f59e0b', '#ec4899', '#10b981', '#8b5cf6', '#f97316', '#3b82f6', '#84cc16'];
+  var PALETTE = ['#3b82f6', '#06b6d4', '#f59e0b', '#ec4899', '#10b981', '#f97316', '#14b8a6', '#ef4444', '#84cc16'];
   var OTHER_COLOR = '#94a3b8';
 
   var old = document.getElementById('statusPieChart');

@@ -20,7 +20,7 @@
                     <span class="custom-te-dirty" hidden><i class="fas fa-circle"></i> Unsaved changes</span>
                 </div>
                 <div class="custom-te-toolbar-right">
-                    <div class="custom-te-search"><i class="fas fa-magnifying-glass"></i><input type="search" class="form-control" placeholder="Find a group..." data-act="search"></div>
+                    <div class="custom-te-search"><i class="fas fa-magnifying-glass"></i><input type="search" class="form-control" placeholder="Find a group…" data-act="search"></div>
                     <button type="button" class="btn btn-default" data-act="expand" title="Expand all"><i class="fas fa-angles-down"></i></button>
                     <button type="button" class="btn btn-default" data-act="collapse" title="Collapse all"><i class="fas fa-angles-up"></i></button>
                     <button type="button" class="btn btn-default" data-act="add-group"><i class="fas fa-plus"></i> Add group</button>

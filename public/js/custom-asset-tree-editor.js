@@ -15,7 +15,7 @@
     'fas fa-temperature-low', 'fas fa-scissors', 'fas fa-paint-roller', 'fas fa-tree', 'fas fa-user-tag', 'fas fa-pen-nib',
     'fas fa-screwdriver-wrench', 'fas fa-toolbox', 'fas fa-car', 'fas fa-key', 'fas fa-tag', 'fas fa-layer-group',
     'fas fa-cube', 'fas fa-cubes', 'fas fa-building', 'fas fa-warehouse', 'fas fa-truck', 'fas fa-star'];
-  var PALETTE = ['#60a5fa', '#34d399', '#f472b6', '#fb923c', '#a78bfa', '#facc15', '#22d3ee', '#f87171', '#4ade80', '#c084fc'];
+  var PALETTE = ['#60a5fa', '#34d399', '#f472b6', '#fb923c', '#2dd4bf', '#facc15', '#22d3ee', '#f87171', '#4ade80', '#a3e635'];
 
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
   var uid = function (p) { return (p || 'n') + Math.random().toString(36).slice(2, 10); };
