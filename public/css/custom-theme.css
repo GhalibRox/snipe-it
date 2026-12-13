@@ -1185,6 +1185,410 @@ h1, h2, .box-title, .content-header > h1 { text-wrap: balance; }
 .side-box .list-group-item,
 .box-profile .list-group-item { overflow-wrap: anywhere; min-width: 0; }
 
+/* ---------- 17m. Sign-in page (split layout, desktop) ----------
+   CSS only: scoped to pages that contain the login box. Left: brand panel with
+   logo, title and a slow breathing glow. Right: a clean form. Motion is a single
+   fade-up on load plus colour transitions; reduced-motion turns it off. */
+body.login-page:has(.login-box) {
+  --lg-panel: 44vw;
+  --lg-navy-1: #0d1f33;
+  --lg-navy-2: #153050;
+  --lg-navy-3: #1d3d5e;
+  min-height: 100vh;
+}
+html[data-theme="dark"] body.login-page:has(.login-box) {
+  --lg-navy-1: #08131f;
+  --lg-navy-2: #0e2138;
+  --lg-navy-3: #142d47;
+}
+
+/* form surface (both layouts) */
+.login-page .login-box,
+.login-page .box.login-box {
+  animation: none !important;
+  border-radius: 8px !important;
+}
+.login-page .login-box .box-header {
+  border: 0 !important;
+  padding: 0 0 6px !important;
+  background: transparent !important;
+}
+.login-page .login-box .box-header::before { display: none !important; }
+.login-page .login-box .box-title {
+  font-size: 26px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.02em;
+  color: var(--x-text) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.login-page .login-box .box-title::before { display: none !important; }
+.login-page .login-box-body { padding: 0 !important; background: transparent !important; }
+.login-page .login-box-body > .row > [class*="col-"] { padding-left: 0; padding-right: 0; }
+.login-page .login-box-body > .row { margin-left: 0; margin-right: 0; }
+
+/* the welcome note reads as a subtitle, not a coloured banner */
+.login-page .login-box .alert-info {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--x-muted) !important;
+  padding: 0 !important;
+  margin: 0 0 26px !important;
+  font-size: 14px;
+  line-height: 1.55;
+  animation: none !important;
+}
+.login-page .login-box .alert-info p { margin: 0; }
+.login-page .login-box .alert-info a { color: var(--x-accent) !important; }
+
+/* success / error messages: quiet tint with an accent edge */
+.login-page .login-box .alert:not(.alert-info) {
+  border-radius: 6px !important;
+  border: 1px solid transparent !important;
+  border-left-width: 3px !important;
+  box-shadow: none !important;
+  padding: 10px 12px !important;
+  margin: 0 0 18px !important;
+  font-size: 13.5px;
+  animation: none !important;
+}
+.login-page .login-box .alert-success { background: color-mix(in srgb, #16a34a 9%, var(--x-surface)) !important; border-color: color-mix(in srgb, #16a34a 28%, transparent) !important; border-left-color: #16a34a !important; color: var(--x-text) !important; }
+.login-page .login-box .alert-danger,
+.login-page .login-box .alert-error { background: color-mix(in srgb, #dc2626 8%, var(--x-surface)) !important; border-color: color-mix(in srgb, #dc2626 28%, transparent) !important; border-left-color: #dc2626 !important; color: var(--x-text) !important; }
+.login-page .login-box .alert-warning { background: color-mix(in srgb, #d97706 9%, var(--x-surface)) !important; border-color: color-mix(in srgb, #d97706 28%, transparent) !important; border-left-color: #d97706 !important; color: var(--x-text) !important; }
+.login-page .login-box .alert .close { opacity: .45; text-shadow: none; color: var(--x-text); }
+
+/* fields */
+.login-page .login-box .form-group { margin-bottom: 16px; }
+.login-page .login-box label.control-label {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--x-text) !important;
+  margin-bottom: 6px;
+}
+.login-page .login-box label.control-label i,
+.login-page .login-box label.control-label svg { display: none; }
+.login-page .login-box .form-control:not(label) {
+  height: 42px !important;
+  padding: 0 12px !important;
+  font-size: 14.5px !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--x-border-strong) !important;
+  background: var(--x-surface) !important;
+  color: var(--x-text) !important;
+  box-shadow: none !important;
+  transition: border-color .15s ease, box-shadow .15s ease !important;
+}
+.login-page .login-box .form-control:not(label):hover { border-color: color-mix(in srgb, var(--x-accent) 45%, var(--x-border-strong)) !important; }
+.login-page .login-box .form-control:not(label):focus {
+  border-color: var(--x-accent) !important;
+  box-shadow: 0 0 0 3px var(--x-ring) !important;
+  outline: 0;
+}
+.login-page .login-box .form-control::placeholder { color: color-mix(in srgb, var(--x-muted) 70%, transparent); }
+/* browser autofill: keep the surface colour instead of the yellow/blue fill */
+.login-page .login-box .form-control:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 40px var(--x-surface) inset !important;
+  -webkit-text-fill-color: var(--x-text) !important;
+  caret-color: var(--x-text);
+}
+.login-page .login-box .form-control:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 40px var(--x-surface) inset, 0 0 0 3px var(--x-ring) !important;
+}
+/* password field with the eye button inside the same frame */
+.login-page .login-box .input-group { display: flex; width: 100%; }
+.login-page .login-box .input-group .form-control {
+  flex: 1;
+  border-radius: 6px 0 0 6px !important;
+  border-right: 0 !important;
+}
+.login-page .login-box .input-group-addon {
+  display: flex;
+  align-items: center;
+  width: 44px;
+  justify-content: center;
+  height: 42px;
+  padding: 0 !important;
+  border: 1px solid var(--x-border-strong) !important;
+  border-left: 0 !important;
+  border-radius: 0 6px 6px 0 !important;
+  background: var(--x-surface) !important;
+  color: var(--x-muted) !important;
+  transition: border-color .15s ease, box-shadow .15s ease, color .15s ease;
+}
+.login-page .login-box .input-group-addon i { cursor: pointer; transition: color .15s ease; }
+.login-page .login-box .input-group-addon:hover i { color: var(--x-text); }
+.login-page .login-box .input-group:focus-within .input-group-addon {
+  border-color: var(--x-accent) !important;
+  box-shadow: 3px 0 0 0 var(--x-ring), 0 3px 0 0 var(--x-ring), 0 -3px 0 0 var(--x-ring);
+}
+.login-page .login-box .input-group:focus-within .form-control { box-shadow: -3px 0 0 0 var(--x-ring), 0 3px 0 0 var(--x-ring), 0 -3px 0 0 var(--x-ring) !important; }
+.login-page .login-box .has-error .form-control:not(label),
+.login-page .login-box .has-error .input-group-addon { border-color: #dc2626 !important; }
+.login-page .login-box .help-block,
+.login-page .login-box .has-error .help-block { color: #dc2626 !important; font-size: 12.5px; margin-top: 6px; }
+
+/* remember me: a plain row, not a boxed input */
+.login-page .login-box label.form-control {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 9px;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: var(--x-muted) !important;
+  cursor: pointer;
+  user-select: none;
+}
+.login-page .login-box label.form-control input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  border: 1.5px solid var(--x-border-strong);
+  border-radius: 4px;
+  background: var(--x-surface);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background-color .12s ease, border-color .12s ease;
+}
+.login-page .login-box label.form-control input[type="checkbox"]::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border: solid #fff;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+.login-page .login-box label.form-control input[type="checkbox"]:checked { background: var(--x-accent); border-color: var(--x-accent); }
+.login-page .login-box label.form-control input[type="checkbox"]:checked::after { opacity: 1; }
+.login-page .login-box label.form-control input[type="checkbox"]:focus-visible { outline: 2px solid var(--x-accent); outline-offset: 2px; }
+
+/* footer: sign-in button and forgot-password link */
+.login-page .login-box .box-footer {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 6px 0 0 !important;
+  display: flex;
+  flex-direction: column;
+}
+.login-page .login-box .box-footer .btn-primary {
+  height: 44px;
+  padding: 0 16px !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: .01em;
+  border-radius: 6px !important;
+  border: 0 !important;
+  background: var(--x-accent) !important;
+  background-image: none !important;
+  color: #fff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .12) !important;
+  transition: background-color .15s ease, box-shadow .15s ease, transform .08s ease !important;
+}
+.login-page .login-box .box-footer .btn-primary:hover { background: color-mix(in srgb, var(--x-accent) 86%, #000) !important; transform: none !important; }
+.login-page .login-box .box-footer .btn-primary:active { transform: translateY(1px) !important; }
+.login-page .login-box .box-footer .btn-primary:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--x-ring) !important; }
+.login-page .login-box .box-footer > .col-md-12 {
+  float: none;
+  width: auto;
+  padding: 14px 0 0 !important;
+  text-align: center !important;
+  font-size: 13.5px;
+}
+.login-page .login-box .box-footer > .col-md-12 a { color: var(--x-muted) !important; text-decoration: none; transition: color .15s ease; }
+.login-page .login-box .box-footer > .col-md-12 a:hover { color: var(--x-accent) !important; }
+
+/* entrance: one fade-up, staggered by section */
+@keyframes lg-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes lg-fade { from { opacity: 0; } to { opacity: 1; } }
+.login-page .login-box .box-header { animation: lg-in .5s var(--x-ease) both; }
+.login-page .login-box .login-box-body { animation: lg-in .5s var(--x-ease) .07s both; }
+.login-page .login-box .box-footer { animation: lg-in .5s var(--x-ease) .14s both; }
+
+/* ---- desktop split layout ---- */
+@media (min-width: 992px) {
+  body.login-page:has(.login-box) { background: var(--x-surface) !important; }
+  body.login-page:has(.login-box)::before {
+    content: "";
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--lg-panel);
+    z-index: 0;
+    background:
+      linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 44px 44px,
+      linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 44px 44px,
+      linear-gradient(160deg, var(--lg-navy-1) 0%, var(--lg-navy-2) 55%, var(--lg-navy-3) 100%);
+    animation: lg-fade .6s ease both;
+  }
+  /* two glow layers that slowly cross-fade (opacity only: no repaint) */
+  html:has(body.login-page .login-box)::before,
+  html:has(body.login-page .login-box)::after {
+    content: "";
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--lg-panel);
+    z-index: 1;
+    pointer-events: none;
+  }
+  html:has(body.login-page .login-box)::before {
+    background:
+      radial-gradient(60% 45% at 18% 22%, rgba(56, 189, 248, .20), transparent 70%),
+      radial-gradient(55% 50% at 85% 85%, rgba(45, 212, 191, .14), transparent 70%);
+    animation: lg-breathe 9s ease-in-out infinite alternate;
+  }
+  html:has(body.login-page .login-box)::after {
+    background:
+      radial-gradient(55% 45% at 80% 20%, rgba(96, 165, 250, .18), transparent 70%),
+      radial-gradient(60% 50% at 15% 90%, rgba(56, 189, 248, .12), transparent 70%);
+    animation: lg-breathe 9s ease-in-out -4.5s infinite alternate;
+  }
+  @keyframes lg-breathe { from { opacity: .25; } to { opacity: 1; } }
+
+  /* logo top-left inside the panel */
+  body.login-page:has(.login-box) .basic-page-header {
+    position: fixed !important;
+    inset: 0 auto auto 0;
+    width: var(--lg-panel);
+    height: auto !important;
+    padding: 36px 56px !important;
+    justify-content: flex-start !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    z-index: 3;
+    animation: lg-fade .6s ease .1s both;
+  }
+  body.login-page:has(.login-box) .basic-page-header #login-logo { height: 44px !important; width: auto !important; max-height: none !important; }
+  body.login-page:has(.login-box) .basic-page-header__link::after {
+    content: none;
+    margin-left: 12px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  body.login-page:has(.login-box) .basic-page-header__link { display: inline-flex !important; align-items: center; }
+  /* theme toggle moves to the top-right corner of the form side */
+  body.login-page:has(.login-box) .basic-page-header__toggle {
+    position: fixed !important;
+    top: 28px !important;
+    right: 32px !important;
+    left: auto !important;
+    color: var(--x-muted) !important;
+    transition: color .15s ease;
+  }
+  body.login-page:has(.login-box) .basic-page-header__toggle:hover { color: var(--x-text) !important; }
+
+  /* panel title and tagline */
+  body.login-page:has(.login-box) main::before,
+  body.login-page:has(.login-box)::after {
+    position: fixed;
+    left: 56px;
+    width: calc(var(--lg-panel) - 112px);
+    max-width: 480px;
+    z-index: 3;
+    color: #fff;
+    pointer-events: none;
+  }
+  /* the theme's dot-grid layer is body::after; on this page it becomes the tagline */
+  body.login-page:has(.login-box)::after {
+    right: auto;
+    bottom: auto;
+    background: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: 1;
+    will-change: auto;
+  }
+  /* the theme's aurora layer is body::before; here it is the static panel */
+  body.login-page:has(.login-box)::before { will-change: auto; pointer-events: none; }
+  body.login-page:has(.login-box) main::before {
+    content: "Inventory Management";
+    top: 38vh;
+    max-width: 360px;
+    font-size: clamp(34px, 3.1vw, 46px);
+    line-height: 1.08;
+    font-weight: 650;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+    animation: lg-in .7s var(--x-ease) .15s both;
+  }
+  body.login-page:has(.login-box)::after {
+    content: "Every laptop, monitor, licence and accessory across the company, tracked in one place.";
+    top: calc(38vh + clamp(34px, 3.1vw, 46px) * 2.16 + 18px);
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: rgba(226, 236, 248, .72);
+    text-wrap: pretty;
+    animation: lg-in .7s var(--x-ease) .25s both;
+  }
+
+  /* form side */
+  body.login-page:has(.login-box) main {
+    position: relative;
+    z-index: 2;
+    margin-left: var(--lg-panel);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 32px;
+  }
+  body.login-page:has(.login-box) main > form { width: 100%; max-width: 400px; }
+  body.login-page:has(.login-box) main .container,
+  body.login-page:has(.login-box) main .row,
+  body.login-page:has(.login-box) main .col-md-4 { width: 100% !important; max-width: none; margin: 0 !important; padding: 0 !important; float: none !important; }
+  body.login-page:has(.login-box) .login-box {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  /* the empty privacy-link footer adds 100px of scroll; hide it when empty */
+  body.login-page:has(.login-box) main + .text-center:not(:has(a)) { display: none; }
+  body.login-page:has(.login-box) main + .text-center:has(a) { position: fixed; right: 32px; bottom: 20px; padding: 0 !important; z-index: 3; font-size: 12.5px; }
+}
+
+/* ---- tablet / phone: card under the normal header bar ---- */
+@media (max-width: 991.98px) {
+  body.login-page:has(.login-box) main > form { max-width: 440px; margin: 32px auto 0; padding: 0 16px; }
+  body.login-page:has(.login-box) main .container,
+  body.login-page:has(.login-box) main .col-md-4,
+  body.login-page:has(.login-box) main .row { width: 100% !important; padding: 0 !important; margin: 0 !important; }
+  body.login-page:has(.login-box) .login-box {
+    width: 100% !important;
+    padding: 28px 24px 24px !important;
+    background: var(--x-surface) !important;
+    border: 1px solid var(--x-border) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .12) !important;
+  }
+  body.login-page:has(.login-box) main + .text-center:not(:has(a)) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page .login-box .box-header,
+  .login-page .login-box .login-box-body,
+  .login-page .login-box .box-footer,
+  body.login-page:has(.login-box)::before,
+  body.login-page:has(.login-box)::after,
+  body.login-page:has(.login-box) main::before,
+  body.login-page:has(.login-box) .basic-page-header,
+  html:has(body.login-page .login-box)::before,
+  html:has(body.login-page .login-box)::after { animation: none !important; }
+}
+
 /* ---------- 18. Accessibility: respect reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
