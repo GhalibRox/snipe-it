@@ -112,6 +112,7 @@
 
     {{-- Javascript files --}}
     <script src="{{ url(mix('js/dist/all.js')) }}" nonce="{{ csrf_token() }}"></script>
+    <script src="{{ url('js/custom-login.js') }}?v={{ @filemtime(public_path('js/custom-login.js')) }}" nonce="{{ csrf_token() }}" defer></script>
 
     @stack('js')
 
