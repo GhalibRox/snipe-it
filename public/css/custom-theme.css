@@ -94,7 +94,7 @@ html[data-theme="dark"] {
 html {
   --x-radius: 8px;
   --x-radius-sm: 5px;
-  --x-ease: cubic-bezier(.2, .8, .2, 1);
+  --x-ease: cubic-bezier(.23, 1, .32, 1);
   --x-font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -601,7 +601,7 @@ body, .content-wrapper, .box, .small-box, .main-header .navbar, .main-sidebar,
   color: var(--x-text) !important;
   transition: background-color .2s var(--x-ease), transform .2s var(--x-ease);
 }
-.pagination > li > a:hover { background: var(--x-surface-3) !important; transform: translateY(-1px); }
+.pagination > li > a:hover { background: var(--x-surface-3) !important; }
 .pagination > .active > a,
 .pagination > .active > span,
 .pagination > .active > a:hover {
@@ -616,8 +616,7 @@ body, .content-wrapper, .box, .small-box, .main-header .navbar, .main-sidebar,
   font-weight: 550;
   transition: background-color .2s var(--x-ease), border-color .2s var(--x-ease), box-shadow .2s var(--x-ease), transform .15s var(--x-ease), color .2s var(--x-ease);
 }
-.btn:hover { transform: translateY(-1px); }
-.btn:active, .btn.active { transform: translateY(0) scale(.97); }
+.btn:active { transform: scale(.97); transition-duration: .1s; }
 .btn:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--x-ring) !important; }
 .btn-primary {
   background: linear-gradient(135deg, var(--x-accent), color-mix(in srgb, var(--x-accent) 75%, #1e1b4b)) !important;
@@ -1184,6 +1183,29 @@ h1, h2, .box-title, .content-header > h1 { text-wrap: balance; }
    and ran past the card edge. */
 .side-box .list-group-item,
 .box-profile .list-group-item { overflow-wrap: anywhere; min-width: 0; }
+
+/* ---------- 17n. App polish (Impeccable audit, Emil motion review) ---------- */
+/* dashboard activity: wrap long item names instead of scrolling sideways */
+#dashActivityReport nobr { white-space: normal; }
+#dashActivityReport td:nth-child(2) { white-space: nowrap; }
+/* asset page: keep every action button on one row */
+.info-panel-actions { flex-wrap: nowrap !important; gap: 4px; }
+.info-panel-actions > .btn { flex: 1 1 0; min-width: 0; padding-inline: 0; float: none !important; margin: 0 !important; }
+/* checkboxes and radios follow the theme in both modes */
+input[type="checkbox"], input[type="radio"] {
+  background-color: var(--x-surface) !important;
+  border: 1.5px solid var(--x-border-strong) !important;
+  border-radius: 4px;
+  transition: background-color .15s var(--x-ease), border-color .15s var(--x-ease);
+}
+input[type="radio"] { border-radius: 50%; }
+input[type="checkbox"]:checked, input[type="radio"]:checked { background-color: var(--x-accent) !important; border-color: var(--x-accent) !important; }
+input[type="checkbox"]::before { box-shadow: inset 1em 1em #fff !important; }
+input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outline: 2px solid var(--x-accent); outline-offset: 2px; }
+/* amber and orange tiles: dark text passes contrast, the tile colour stays */
+.small-box.bg-yellow, .small-box.bg-orange { --x-tile-ink: #3a1d02; }
+.small-box:is(.bg-yellow, .bg-orange) :is(h3, p, .small-box-footer, .icon > i) { color: var(--x-tile-ink) !important; }
+.small-box:is(.bg-yellow, .bg-orange) p { opacity: 1; }
 
 /* ---------- 17m. Sign-in page ----------
    Two calm colours (deep navy, mist) and one bold accent (asset-tag amber), used
