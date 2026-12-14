@@ -1211,6 +1211,21 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 /* column chooser: Snipe-IT paints these labels with the header text colour (white on white in light mode) */
 .bootstrap-table .fixed-table-toolbar li.dropdown-item-marker label { color: var(--x-text) !important; border-radius: 4px; padding: 4px 6px; cursor: pointer; }
 .bootstrap-table .fixed-table-toolbar li.dropdown-item-marker label:hover { background: var(--x-surface-3); }
+/* site-wide sweep 2026-12-14: contrast and phone fixes */
+.btn-success { background: #059669 !important; border-color: #059669 !important; }
+.btn-info { background: #0284c7 !important; border-color: #0284c7 !important; }
+.btn-warning, .btn-warning:hover, .btn-warning:focus { color: #3a1d02 !important; }
+.alert.alert-warning, .alert.alert-warning a, .alert.alert-warning i { color: #3a1d02 !important; }
+.select2-container--default .select2-selection__placeholder { color: var(--x-muted) !important; }
+html[data-theme="light"] .text-warning, html[data-theme="light"] .custom-ls-stat.is-low span { color: #b45309 !important; }
+html[data-theme="dark"] .select2-container--default .select2-results__option--highlighted { background: #2563eb !important; }
+@media (max-width: 767px) {
+  .small-box > .inner { padding: 14px 14px 10px !important; }
+  .small-box h3 { font-size: 24px !important; }
+  .small-box p { font-size: 11px !important; letter-spacing: .03em; }
+  .small-box .icon { width: 34px; height: 34px; top: 12px !important; right: 12px !important; }
+  .small-box .icon > i, .small-box .icon > .fa, .small-box .icon > .fas { font-size: 15px !important; }
+}
 
 /* ---------- 17m. Sign-in page ----------
    Two calm colours (deep navy, mist) and one bold accent (asset-tag amber), used
