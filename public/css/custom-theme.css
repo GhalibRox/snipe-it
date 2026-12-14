@@ -1206,6 +1206,9 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 .small-box.bg-yellow, .small-box.bg-orange { --x-tile-ink: #3a1d02; }
 .small-box:is(.bg-yellow, .bg-orange) :is(h3, p, .small-box-footer, .icon > i) { color: var(--x-tile-ink) !important; }
 .small-box:is(.bg-yellow, .bg-orange) p { opacity: 1; }
+/* column chooser: Snipe-IT paints these labels with the header text colour (white on white in light mode) */
+.bootstrap-table .fixed-table-toolbar li.dropdown-item-marker label { color: var(--x-text) !important; border-radius: 4px; padding: 4px 6px; cursor: pointer; }
+.bootstrap-table .fixed-table-toolbar li.dropdown-item-marker label:hover { background: var(--x-surface-3); }
 
 /* ---------- 17m. Sign-in page ----------
    Two calm colours (deep navy, mist) and one bold accent (asset-tag amber), used
