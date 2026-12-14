@@ -1109,6 +1109,8 @@ section.content > .nav-tabs-custom { animation-fill-mode: backwards !important; 
 /* ---------- 17j. Animated background (aurora + dot grid) ---------- */
 html[data-theme] .wrapper, html[data-theme] .content-wrapper, html[data-theme] .right-side { background: transparent !important; }
 .wrapper { position: relative; z-index: 1; }
+/* dialogs rendered inside the page (e.g. Adjust Quantity) must sit above the backdrop */
+body.modal-open .wrapper, body.modal-open .content-wrapper { z-index: auto !important; }
 body::before {
   content: "";
   position: fixed;
