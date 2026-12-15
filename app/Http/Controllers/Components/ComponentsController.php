@@ -188,6 +188,11 @@ class ComponentsController extends Controller
     {
         $this->authorize('update', $component);
 
+        // Edited purchase records (supplier / unit price / date / order #): validate first
+        if (class_exists(\App\Services\Custom\OrderLineEditor::class) && ($customErrors = \App\Services\Custom\OrderLineEditor::validate($request, $component))) {
+            return redirect()->back()->withInput()->withErrors($customErrors);
+        }
+
         // qty and order_number are intentionally NOT accepted on update.
         // See AccessoriesController::update for rationale. supplier_id is
         // editable again (imperfect single-value semantics accepted for
@@ -216,6 +221,10 @@ class ComponentsController extends Controller
         session()->put(['redirect_option' => $request->input('redirect_option')]);
 
         if ($component->save()) {
+            if (class_exists(\App\Services\Custom\OrderLineEditor::class)) {
+                \App\Services\Custom\OrderLineEditor::apply($request, $component);
+            }
+
             return Helper::getRedirectOption($request, $component->id, 'Components')
                 ->with('success', trans('admin/components/message.update.success'));
         }

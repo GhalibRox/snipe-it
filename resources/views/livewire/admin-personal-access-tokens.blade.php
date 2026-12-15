@@ -23,7 +23,7 @@
                         <th scope="col" data-field="created_at" data-sortable="true">{{ trans('general.created_at') }}</th>
                         <th scope="col" data-field="expires_at" data-sortable="true">{{ trans('general.expires') }}</th>
                         <th scope="col" data-field="actions" data-sortable="false">
-                            <span class="sr-only">{{ trans('general.actions') }}</span>
+                            <span class="sr-only">{{ trans('table.actions') }}</span>
                         </th>
                     </tr>
                 </thead>

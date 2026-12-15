@@ -191,6 +191,53 @@
     });
   }
 
+  /* ---------------- 3c. Sidebar sections open their main page ----------------
+     Assets, Maintenances, People, Settings and Reports are "#" links that only unfold a
+     sub-menu; with the sidebar collapsed to icons a click did nothing useful. A click on
+     the section now opens its main page (the sub-menu shows open there). The arrow at the
+     right still only folds/unfolds. */
+  var SECTION_HOME = ['/hardware', '/maintenances', '/users', '/admin', '/reports'];
+  function sectionTarget(link) {
+    var menu = link.parentElement.querySelector(':scope > .treeview-menu');
+    if (!menu) { return null; }
+    var links = menu.querySelectorAll('a[href]'), first = null;
+    for (var i = 0; i < links.length; i++) {
+      var raw = links[i].getAttribute('href');
+      if (!raw || raw.charAt(0) === '#') { continue; }
+      var u;
+      try { u = new URL(links[i].href, location.href); } catch (e) { continue; }
+      if (u.origin !== location.origin) { continue; }
+      if (!u.search && SECTION_HOME.indexOf(u.pathname.replace(/\/+$/, '')) !== -1) { return u.href; }
+      if (!first) { first = u.href; }
+    }
+    return first;
+  }
+  function wireSections() {
+    document.querySelectorAll('.sidebar-menu > li.treeview > a').forEach(function (a) {
+      var raw = a.getAttribute('href');
+      if (raw && raw !== '#') { return; }
+      var target = sectionTarget(a);
+      if (a.id === 'settings') {          // Settings: the Admin Settings page, when this user has it
+        var admin = document.querySelector('.main-header a[href$="/admin"], .main-header a[href$="/admin/"]');
+        if (admin) { target = admin.href; }
+      }
+      if (target) { a.setAttribute('href', target); a.setAttribute('data-section-home', '1'); }
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) { return; }
+    var a = e.target.closest && e.target.closest('.sidebar-menu > li.treeview > a[data-section-home]');
+    if (!a) { return; }
+    if (e.target.closest('.pull-right, .pull-right-container, .fa-angle-left')) {
+      e.preventDefault();                 // arrow: fold/unfold only (AdminLTE handles it)
+      return;
+    }
+    e.stopPropagation();                  // keep AdminLTE's tree from cancelling the navigation
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }   // new tab/window: browser default
+    e.preventDefault();
+    location.assign(a.href);
+  }, true);
+
   /* ---------------- 4. Instant navigation: prefetch on hover ---------------- */
   // Speculation Rules (Chrome/Edge): fetch a same-origin page when the pointer rests on its
   // link (~200 ms), so the click lands on an already-loaded page. GET pages only; anything
@@ -226,6 +273,6 @@
       if (muts[i].addedNodes.length) { clearTimeout(mo.t); mo.t = setTimeout(scan, 120); return; }
     }
   });
-  function start() { scan(); addPrefetch(); mo.observe(document.body, { childList: true, subtree: true }); }
+  function start() { wireSections(); scan(); addPrefetch(); mo.observe(document.body, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
 })();

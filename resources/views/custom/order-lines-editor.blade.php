@@ -1,5 +1,5 @@
 {{-- Custom: editable purchase records (supplier / unit price / date / order #) on an item's edit form.
-     Included from accessories/edit.blade.php for existing items only. --}}
+     Included from the accessory, component and consumable edit forms for existing items only. --}}
 @php
     try {
         $customLines = \App\Services\Custom\OrderLineEditor::lines($item);
@@ -77,7 +77,7 @@
 @once
 <style>
 .custom-ol-list{display:flex;flex-direction:column;gap:10px}
-.custom-ol-card{border:1px solid var(--x-border,#e3e8f0);border-radius:12px;padding:12px 14px;background:var(--x-surface-2,#f7f9fc);animation:x-rise .35s var(--x-ease,ease) both}
+.custom-ol-card{border:1px solid var(--x-border,#e3e8f0);border-radius:8px;padding:12px 14px;background:var(--x-surface-2,#f7f9fc)}
 .custom-ol-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:10px;font-size:12.5px}
 .custom-ol-tag{font-weight:700;color:var(--x-text,#1b2333)}
 .custom-ol-tag i{color:var(--x-accent,#2563eb);margin-right:4px}

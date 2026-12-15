@@ -119,6 +119,11 @@
                 </x-form.row>
             @endif
 
+            {{-- editable purchase records (supplier, unit price, date, order #) on existing items --}}
+            @if ($item->id && view()->exists('custom.order-lines-editor'))
+                @include('custom.order-lines-editor')
+            @endif
+
             <x-input.supplier-select
                 :label="trans('general.default_supplier')"
                 name="default_supplier_id"
