@@ -1189,6 +1189,22 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 /* column chooser: Snipe-IT paints these labels with the header text colour (white on white in light mode) */
 .bootstrap-table .fixed-table-toolbar li.dropdown-item-marker label { color: var(--x-text) !important; border-radius: 4px; padding: 4px 6px; cursor: pointer; }
 .bootstrap-table .fixed-table-toolbar li.dropdown-item-marker label:hover { background: var(--x-surface-3); }
+/* 2026-12-15 dashboard tiles by category: one even row, wraps cleanly */
+.custom-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 16px; margin-bottom: 4px; }
+.custom-tiles > a { display: block; min-width: 0; }
+.custom-tiles .small-box { container-type: inline-size; }
+.small-box .icon { transition: none !important; } /* AdminLTE animates 'all' on the icon */
+@container (max-width: 230px) {
+  .small-box > .inner { padding: 14px 14px 10px !important; }
+  .small-box h3 { font-size: 26px !important; }
+  .small-box p { font-size: 11px !important; letter-spacing: .03em; }
+  .small-box .icon { width: 36px; height: 36px; top: 12px !important; right: 12px !important; }
+  .small-box .icon > i, .small-box .icon > .fa, .small-box .icon > .fas, .small-box .icon > .far, .small-box .icon > .fa-solid { font-size: 16px !important; }
+}
+@container (max-width: 160px) { .small-box .icon { display: none !important; } }
+@media (max-width: 767px) { .custom-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; } .custom-tiles > a:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+/* table thumbnails: fixed box, so rows don't grow when lazy images arrive */
+.fixed-table-body td img.img-responsive[style*="max-height"] { height: 40px !important; width: 60px !important; max-width: none !important; object-fit: contain; }
 /* 2026-12-15 speed pass: check-in button is slate, not violet */
 .btn.bg-purple, .btn.bg-purple:hover, .btn.bg-purple:focus { background: #475569 !important; border-color: #475569 !important; color: #fff !important; }
 .btn.bg-purple:hover { background: #3b4758 !important; }

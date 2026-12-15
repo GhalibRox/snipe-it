@@ -143,14 +143,8 @@
 
   /* ---------- centre ---------- */
   function countUp(value) {
-    if (countAnim) { cancelAnimationFrame(countAnim); }
-    var start = performance.now(), dur = 300;
-    var step = function (t) {
-      var p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 4);
-      elTotal.textContent = fmt(Math.round(value * e));
-      if (p < 1) { countAnim = requestAnimationFrame(step); }
-    };
-    countAnim = requestAnimationFrame(step);
+    if (countAnim) { cancelAnimationFrame(countAnim); countAnim = null; }
+    elTotal.textContent = fmt(value);
   }
   function showCenter(item) {
     if (countAnim) { cancelAnimationFrame(countAnim); countAnim = null; }
