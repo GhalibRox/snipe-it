@@ -48,7 +48,7 @@
       '.x-sc-center.focused .x-sc-pctc{opacity:1;transform:none}',
       '.x-sc-center.swap .x-sc-total,.x-sc-center.swap .x-sc-cap{animation:x-sc-swap .22s cubic-bezier(.2,.8,.2,1)}',
       '.x-sc-legend{list-style:none;margin:0;padding:0 4px 0 0;max-height:300px;overflow-y:auto}',
-      '.x-sc-row{display:grid;grid-template-columns:10px 1fr auto auto;align-items:center;gap:6px 10px;padding:7px 8px;border-radius:9px;cursor:default;opacity:0;transform:translateY(6px);animation:x-sc-in .45s cubic-bezier(.2,.8,.2,1) forwards;transition:background-color .2s,opacity .2s}',
+      '.x-sc-row{display:grid;grid-template-columns:10px 1fr auto auto;align-items:center;gap:6px 10px;padding:7px 8px;border-radius:9px;cursor:default;opacity:0;transform:translateY(6px);animation:x-sc-in .2s cubic-bezier(.2,.8,.2,1) forwards;transition:background-color .2s,opacity .2s}',
       '.x-sc-row.hl{background:var(--sc-soft)}',
       '.x-sc-legend.has-focus .x-sc-row:not(.hl){opacity:.45}',
       '.x-sc-dot{width:10px;height:10px;border-radius:3px;transition:transform .2s}',
@@ -57,7 +57,7 @@
       '.x-sc-num{font-size:12.5px;font-weight:700;color:var(--sc-text);font-variant-numeric:tabular-nums;text-align:right}',
       '.x-sc-pct{font-size:11px;color:var(--sc-muted);font-variant-numeric:tabular-nums;width:38px;text-align:right}',
       '.x-sc-bar{grid-column:2/5;height:4px;border-radius:4px;background:var(--sc-border);overflow:hidden}',
-      '.x-sc-bar i{display:block;height:100%;width:0;border-radius:4px;transition:width .9s cubic-bezier(.2,.8,.2,1)}',
+      '.x-sc-bar i{display:block;height:100%;width:0;border-radius:4px;transition:width .35s cubic-bezier(.2,.8,.2,1)}',
       '.x-sc-sub{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--sc-muted);padding:10px 8px 4px}',
       '.x-sc-empty{padding:40px 0;text-align:center;color:var(--sc-muted)}',
       '@keyframes x-sc-in{to{opacity:1;transform:none}}',
@@ -144,7 +144,7 @@
   /* ---------- centre ---------- */
   function countUp(value) {
     if (countAnim) { cancelAnimationFrame(countAnim); }
-    var start = performance.now(), dur = 900;
+    var start = performance.now(), dur = 300;
     var step = function (t) {
       var p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 4);
       elTotal.textContent = fmt(Math.round(value * e));
@@ -211,7 +211,7 @@
     var pct = current.total ? (x.value / current.total * 100) : 0;
     var li = document.createElement('li');
     li.className = 'x-sc-row';
-    li.style.animationDelay = Math.min(idx * 35, 700) + 'ms';
+    li.style.animationDelay = Math.min(idx * 12, 160) + 'ms';
     li.setAttribute('data-slice', x.slice);
     li.setAttribute('data-label', x.label);
     li.innerHTML =
@@ -223,7 +223,7 @@
     li.querySelector('.x-sc-name').textContent = x.label;
     li.querySelector('.x-sc-name').title = x.label;
     li.addEventListener('mouseenter', function () { setFocus(x.slice, x); });
-    setTimeout(function () { li.querySelector('.x-sc-bar i').style.width = Math.max(pct, 0.6) + '%'; }, 80 + Math.min(idx * 35, 700));
+    setTimeout(function () { li.querySelector('.x-sc-bar i').style.width = Math.max(pct, 0.6) + '%'; }, 40 + Math.min(idx * 12, 160));
     return li;
   }
   function renderLegend(mode) {
@@ -276,7 +276,7 @@
         tooltips: { enabled: false },
         events: [],                       // we drive hover ourselves (no flicker)
         layout: { padding: POP + 3 },
-        animation: { animateRotate: true, animateScale: true, duration: 1100, easing: 'easeOutQuart' }
+        animation: { animateRotate: true, animateScale: true, duration: 450, easing: 'easeOutQuart' }
       }
     });
     elCenter.classList.remove('focused');

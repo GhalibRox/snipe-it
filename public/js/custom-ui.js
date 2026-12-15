@@ -203,29 +203,11 @@
     document.head.appendChild(s);
   }
 
-  /* ---------------- 5. Dashboard numbers count up once ---------------- */
-  function countUp() {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
-    document.querySelectorAll('.small-box .inner h3:not([data-custom-counted])').forEach(function (el) {
-      var text = el.textContent.trim();
-      if (!/^[\d,]+$/.test(text)) { return; }
-      var target = parseInt(text.replace(/,/g, ''), 10);
-      el.setAttribute('data-custom-counted', '1');
-      if (!target) { return; }
-      var t0 = performance.now(), dur = 700;
-      (function step(t) {
-        var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(target * e).toLocaleString('en-US');
-        if (p < 1) { requestAnimationFrame(step); } else { el.textContent = text; }
-      })(t0);
-    });
-  }
-
   var mo = new MutationObserver(function (muts) {
     for (var i = 0; i < muts.length; i++) {
       if (muts[i].addedNodes.length) { clearTimeout(mo.t); mo.t = setTimeout(scan, 120); return; }
     }
   });
-  function start() { scan(); addPrefetch(); countUp(); mo.observe(document.body, { childList: true, subtree: true }); }
+  function start() { scan(); addPrefetch(); mo.observe(document.body, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
 })();
