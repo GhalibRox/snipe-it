@@ -133,6 +133,17 @@ a { transition: color .12s var(--x-ease); }
 * { scrollbar-width: thin; scrollbar-color: var(--x-scroll) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
+/* Always keep room for the page scrollbar, so the top bar and the page do not jump sideways
+   when a list finishes loading. Released while a dialog is open: Bootstrap pads the body
+   by the same width, and the dimmed backdrop can then cover the whole window. */
+html:has(> body.sidebar-mini:not(.modal-open)) { scrollbar-gutter: stable; }
+/* Give the page its final shape from the first paint. The stock CSS sizes the page for a
+   50px footer and the page script corrects it a moment later; until then the page area had
+   a scrollbar of its own, which made everything 10px narrower. */
+html:has(> body.sidebar-mini),
+body.sidebar-mini,
+body.sidebar-mini > .wrapper { height: auto; min-height: 100%; }
+body.sidebar-mini .content-wrapper { min-height: calc(100vh - 130px); }
 ::-webkit-scrollbar-thumb {
   background: var(--x-scroll);
   border-radius: 999px;
