@@ -1205,6 +1205,18 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 @media (max-width: 767px) { .custom-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; } .custom-tiles > a:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 /* table thumbnails: fixed box, so rows don't grow when lazy images arrive */
 .fixed-table-body td img.img-responsive[style*="max-height"] { height: 40px !important; width: 60px !important; max-width: none !important; object-fit: contain; }
+/* help tooltips: a question mark instead of Snipe-IT's life-ring, and no spin on hover */
+i.fa-life-ring::before { content: "\f059"; }
+i.fa-life-ring { font-size: 19px !important; line-height: 1 !important; margin: 0 !important; color: var(--x-muted) !important; }
+/* sit level with the field next to it */
+.form-group a.tooltip-spin-hover { display: inline-flex !important; align-items: center; height: 34px; vertical-align: top; }
+/* checkbox rows: the icon follows its label (15px gap) instead of sitting at the far right */
+.form-group:has(> .col-md-1 > a.tooltip-spin-hover) > [class*="col-md-"]:first-child { width: auto; }
+.form-group > .col-md-1:has(> a.tooltip-spin-hover) { width: auto; padding: 0 !important; margin: 0 0 0 -12px !important; }
+/* page-title help icon: centred on the title text */
+.content-header a > i.fa-life-ring { padding: 0 !important; vertical-align: -7.5px !important; }
+a:hover > i.fa-life-ring, a:focus-visible > i.fa-life-ring { color: var(--x-accent) !important; }
+.tooltip-spin-hover:hover i { animation: none !important; transform: none !important; }
 /* 2026-12-15 speed pass: check-in button is slate, not violet */
 .btn.bg-purple, .btn.bg-purple:hover, .btn.bg-purple:focus { background: #475569 !important; border-color: #475569 !important; color: #fff !important; }
 .btn.bg-purple:hover { background: #3b4758 !important; }
