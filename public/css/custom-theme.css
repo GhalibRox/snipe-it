@@ -133,6 +133,17 @@ a { transition: color .12s var(--x-ease); }
 * { scrollbar-width: thin; scrollbar-color: var(--x-scroll) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
+/* Always keep room for the page scrollbar, so the top bar and the page do not jump sideways
+   when a list finishes loading. Released while a dialog is open: Bootstrap pads the body
+   by the same width, and the dimmed backdrop can then cover the whole window. */
+html:has(> body.sidebar-mini:not(.modal-open)) { scrollbar-gutter: stable; }
+/* Give the page its final shape from the first paint. The stock CSS sizes the page for a
+   50px footer and the page script corrects it a moment later; until then the page area had
+   a scrollbar of its own, which made everything 10px narrower. */
+html:has(> body.sidebar-mini),
+body.sidebar-mini,
+body.sidebar-mini > .wrapper { height: auto; min-height: 100%; }
+body.sidebar-mini .content-wrapper { min-height: calc(100vh - 130px); }
 ::-webkit-scrollbar-thumb {
   background: var(--x-scroll);
   border-radius: 999px;
@@ -183,12 +194,38 @@ a { transition: color .12s var(--x-ease); }
 .main-header .navbar .nav > li > a:hover > .fa,
 .main-header .navbar .nav > li > a:hover > .fas { transform: none; }
 
-.main-header .navbar .nav > li > a .label,
-.main-header .navbar .nav > li > a .badge {
-  border-radius: 999px;
-  box-shadow: 0 0 0 2px var(--main-theme-color);
-  font-weight: 700;
+/* Alerts button: bell and count side by side (the count used to sit on top of the icon).
+   Widths are fixed so nothing moves when the count loads after the page. */
+.main-header .navbar .nav > li.tasks-menu > a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  min-width: 72px;
+  padding: 0 11px;
 }
+.main-header .navbar .nav > li.tasks-menu > a > i {
+  width: 14px;
+  font-size: 14px;
+  line-height: 1;
+  text-align: center;
+}
+.main-header .navbar .nav > li.tasks-menu > a > i::before { content: "\f0f3"; }
+.main-header .navbar .nav > li.tasks-menu > a > .label {
+  position: static;
+  min-width: 30px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #dc2626 !important;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+/* no alerts: the bell alone, centred in the same-width button */
+.main-header .navbar .nav > li.tasks-menu:not([aria-busy]) > a:has(> .label[aria-hidden]) { justify-content: center; }
+.main-header .navbar .nav > li.tasks-menu:not([aria-busy]) > a > .label[aria-hidden] { display: none; }
 
 .main-header .sidebar-toggle {
   border-radius: 6px;
