@@ -14,6 +14,7 @@
 
     {{-- stylesheets --}}
     <link rel="stylesheet" href="{{ url(mix('css/dist/all.css')) }}">
+    <link rel="stylesheet" href="{{ url('css/custom-theme.css') }}?v={{ @filemtime(public_path('css/custom-theme.css')) }}">
 
     @include('partials.theme-mode-tenant-vars')
 
@@ -111,6 +112,7 @@
 
     {{-- Javascript files --}}
     <script src="{{ url(mix('js/dist/all.js')) }}" nonce="{{ csrf_token() }}"></script>
+    <script src="{{ url('js/custom-login.js') }}?v={{ @filemtime(public_path('js/custom-login.js')) }}" nonce="{{ csrf_token() }}" defer></script>
 
     @stack('js')
 

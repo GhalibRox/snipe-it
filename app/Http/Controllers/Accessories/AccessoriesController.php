@@ -199,6 +199,11 @@ class AccessoriesController extends Controller
     {
         $this->authorize('update', $accessory);
 
+        // Edited purchase records (supplier / unit price / date / order #): validate first
+        if (class_exists(\App\Services\Custom\OrderLineEditor::class) && ($customErrors = \App\Services\Custom\OrderLineEditor::validate($request, $accessory))) {
+            return redirect()->back()->withInput()->withErrors($customErrors);
+        }
+
         if ($accessory = Accessory::find($accessory->id)) {
 
             // qty and order_number are intentionally NOT accepted on
@@ -238,6 +243,10 @@ class AccessoriesController extends Controller
             }
 
             if ($accessory->save()) {
+                if (class_exists(\App\Services\Custom\OrderLineEditor::class)) {
+                    \App\Services\Custom\OrderLineEditor::apply($request, $accessory);
+                }
+
                 return Helper::getRedirectOption($request, $accessory->id, 'Accessories')
                     ->with('success', trans('admin/accessories/message.update.success'));
             }

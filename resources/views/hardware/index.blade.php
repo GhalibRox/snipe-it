@@ -55,6 +55,7 @@
 {{-- Page content --}}
 @section('content')
     <x-container>
+        @includeIf('custom.asset-filter-chip')
         <x-box name="assets" sr_only_title>
             <x-table.assets
                 name="assets"
@@ -63,6 +64,7 @@
                     'order_number' => is_scalar($requestOrderNumber) ? strval($requestOrderNumber) : null,
                     'company_id' => is_scalar($requestCompanyId) ? $requestCompanyId : null,
                     'status_id' => is_scalar($requestStatusTypeId) ? $requestStatusTypeId : null,
+                    'category_id' => (is_scalar(request()->input('category_id')) && preg_match('/^[0-9,]+$/', (string) request()->input('category_id'))) ? request()->input('category_id') : null,
                     'past_eol' => $requestPastEol ? 1 : null,
                 ))"
                 :status_type="is_scalar($requestStatusType) ? $requestStatusType : null"

@@ -54,6 +54,11 @@ class AssetsTransformer
         // This uses the getSettings() method so we're pulling from the cache versus querying the settings on single asset
         $setting = Setting::getSettings();
 
+        // each of these was evaluated twice per row
+        $statusType = $asset->status ? e($asset->status->getStatuslabelType()) : null;
+        $statusMeta = $asset->status ? e($asset->present()->statusMeta) : null;
+        $imageUrl = $asset->getImageUrl();
+
         $array = [
             'id' => (int) $asset->id,
             'name' => e($asset->name),
@@ -71,15 +76,15 @@ class AssetsTransformer
             'status_label' => ($asset->status) ? [
                 'id' => (int) $asset->status->id,
                 'name' => e($asset->status->name),
-                'status_type' => e($asset->status->getStatuslabelType()),
-                'status_meta' => e($asset->present()->statusMeta),
+                'status_type' => $statusType,
+                'status_meta' => $statusMeta,
                 'tag_color' => ($asset->status->color) ? e($asset->status->color) : null,
             ] : null, // <-- legacy - will be removed
             'status' => ($asset->status) ? [
                 'id' => (int) $asset->status->id,
                 'name' => e($asset->status->name),
-                'status_type' => e($asset->status->getStatuslabelType()),
-                'status_meta' => e($asset->present()->statusMeta),
+                'status_type' => $statusType,
+                'status_meta' => $statusMeta,
                 'tag_color' => ($asset->status->color) ? e($asset->status->color) : null,
             ] : null,
             'category' => (($asset->model) && ($asset->model->category)) ? [
@@ -121,7 +126,7 @@ class AssetsTransformer
                 'name' => e($asset->defaultLoc->name),
                 'tag_color' => ($asset->defaultLoc->tag_color) ? e($asset->defaultLoc->tag_color) : null,
             ] : null,
-            'image' => ($asset->getImageUrl()) ? $asset->getImageUrl() : null,
+            'image' => $imageUrl ?: null,
             'qr_code_url' => route('qr_code/common', ['object_type' => 'hardware', 'id' => $asset->id]),
             'qr' => ($setting->qr_code == '1') ? Storage::disk('public')->url(QrCodeController::cacheKey('hardware', $asset->id)) : null,
             'alt_barcode' => ($setting->alt_barcode_enabled == '1') ? Storage::disk('public')->url(FileStorage::Barcodes->publicPath().str_slug($setting->alt_barcode).'-'.str_slug($asset->asset_tag).'.png') : null,

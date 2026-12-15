@@ -50,7 +50,7 @@ class ComponentCheckoutController extends Controller
                 // Make sure there is at least one available to checkout
                 if ($component->numRemaining() <= 0) {
                     return redirect()->route('components.index')
-                        ->with('error', trans('admin/components/message.checkout.unavailable'));
+                        ->with('error', trans('admin/components/message.checkout.unavailable', ['remaining' => max(0, (int) $component->numRemaining()), 'requested' => 1]));
                 }
 
                 // Optional ?request_id hint. Present when the admin
@@ -222,7 +222,7 @@ class ComponentCheckoutController extends Controller
 
         if ($component->numRemaining() <= 0) {
             return redirect()->route('components.show', $component)
-                ->with('error', trans('admin/components/message.checkout.unavailable'));
+                ->with('error', trans('admin/components/message.checkout.unavailable', ['remaining' => max(0, (int) $component->numRemaining()), 'requested' => 1]));
         }
 
         $pendingRequests = CheckoutRequest::pending()

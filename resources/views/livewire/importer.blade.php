@@ -135,7 +135,7 @@
                                             {{ trans('general.filesize') }}
                                         </th>
                                         <th class="col-md-1 text-right">
-                                            <span class="sr-only">{{ trans('general.actions') }}</span>
+                                            <span class="sr-only">{{ trans('table.actions') }}</span>
                                         </th>
                                     </tr>
 
@@ -257,7 +257,7 @@
                         @if (! config('app.lock_passwords'))
                             <span class="btn btn-theme btn-block fileinput-button" style="margin-bottom: 15px;">
                                 <span>{{ trans('button.select_file') }}</span>
-                                <label for="files[]"><span class="sr-only">{{ trans('admin/importer/general.select_file') }}</span></label>
+                                <label for="files[]"><span class="sr-only">{{ trans('button.select_file') }}</span></label>
                                 {{-- multiple lets users pick a batch of CSVs
                                      in one dialog; jQuery fileupload fires
                                      add()/progress()/done() per file, so the

@@ -4926,7 +4926,7 @@
             else if ((row) && (row.model)) {
                 var altName = row.model.name;
            }
-            return '<a href="' + value + '" data-toggle="lightbox" data-type="image"><img src="' + value + '" style="max-height: {{ $snipeSettings->thumbnail_max_h }}px; width: auto;" class="img-responsive" alt="' + altName + '"></a>';
+            return '<a href="' + value + '" data-toggle="lightbox" data-type="image"><img src="' + value + '" loading="lazy" decoding="async" style="max-height: {{ $snipeSettings->thumbnail_max_h }}px; width: auto;" class="img-responsive" alt="' + altName + '"></a>';
         }
     }
 
@@ -5494,19 +5494,23 @@
             // the previous body is gone. Namespaced .off() clears whatever
             // we may have attached before; .on() reattaches.
             var top = $topScroll[0];
-            var syncing = false;
-            $topScroll.off('scroll.snipeScrollSync').on('scroll.snipeScrollSync', function () {
-                if (syncing) return;
-                syncing = true;
-                primaryBody.scrollLeft = top.scrollLeft;
-                syncing = false;
-            });
-            $primaryBody.off('scroll.snipeScrollSync').on('scroll.snipeScrollSync', function () {
-                if (syncing) return;
-                syncing = true;
-                top.scrollLeft = primaryBody.scrollLeft;
-                syncing = false;
-            });
+            // Mirror only from the scrollbar the user is driving. The old guard flag was reset
+            // before the mirrored scroll event fired, so each scroll echoed back a frame later.
+            var active = null, releaseTimer = null, frame = 0;
+            var own = function (el) { active = el; clearTimeout(releaseTimer); releaseTimer = setTimeout(function () { active = null; }, 180); };
+            var mirror = function (from, to) {
+                if (active && active !== from) return;
+                own(from);
+                if (frame) return;
+                frame = requestAnimationFrame(function () {
+                    frame = 0;
+                    if (Math.abs(to.scrollLeft - from.scrollLeft) >= 1) to.scrollLeft = from.scrollLeft;
+                });
+            };
+            $topScroll.off('scroll.snipeScrollSync').on('scroll.snipeScrollSync', function () { mirror(top, primaryBody); });
+            $primaryBody.off('scroll.snipeScrollSync').on('scroll.snipeScrollSync', function () { mirror(primaryBody, top); });
+            $topScroll.off('wheel.snipeScrollSync pointerdown.snipeScrollSync touchstart.snipeScrollSync').on('wheel.snipeScrollSync pointerdown.snipeScrollSync touchstart.snipeScrollSync', function () { own(top); });
+            $primaryBody.off('wheel.snipeScrollSync pointerdown.snipeScrollSync touchstart.snipeScrollSync').on('wheel.snipeScrollSync pointerdown.snipeScrollSync touchstart.snipeScrollSync', function () { own(primaryBody); });
 
             $topScroll.children('.snipe-top-scrollbar-inner').css('width', primaryTable.scrollWidth + 'px');
 

@@ -10,6 +10,8 @@ namespace App\View\Composers;
 
 use App\Models\Asset;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
@@ -27,12 +29,24 @@ class SidebarComposer
         }
 
         try {
+            // These 11 counts ran on every page. Cache them per user (company-scoped) and
+            // recompute as soon as any asset changes (checkout, audit, edit, delete) or after
+            // 5 minutes, so due/overdue dates still roll over.
+            $stamp = (string) DB::table('assets')->max('updated_at').'|'.DB::table('assets')->count();
+            $key = 'custom:sidebar-counts:'.(auth()->id() ?? 0);
+            $cached = Cache::get($key);
+            if (is_array($cached) && ($cached['stamp'] ?? null) === $stamp) {
+                $view->with($cached['data']);
+
+                return;
+            }
+
             $due_for_checkin = Asset::DueForCheckin($settings)->count();
             $overdue_for_checkin = Asset::OverdueForCheckin()->count();
             $due_for_audit = Asset::DueForAudit($settings)->count();
             $overdue_for_audit = Asset::OverdueForAudit()->count();
 
-            $view->with([
+            $data = [
                 'total_assets' => Asset::AssetsForShow()->count(),
                 'total_rtd_sidebar' => Asset::RTD()->count(),
                 'total_deployed_sidebar' => Asset::Deployed()->count(),
@@ -46,7 +60,9 @@ class SidebarComposer
                 'total_overdue_for_checkin' => $overdue_for_checkin,
                 'total_due_and_overdue_for_checkin' => $due_for_checkin + $overdue_for_checkin,
                 'total_due_and_overdue_for_audit' => $due_for_audit + $overdue_for_audit,
-            ]);
+            ];
+            Cache::put($key, ['stamp' => $stamp, 'data' => $data], 300);
+            $view->with($data);
         } catch (\Exception $e) {
             Log::debug($e);
         }

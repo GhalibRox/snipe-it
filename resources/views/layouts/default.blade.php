@@ -37,6 +37,7 @@
 
     {{-- stylesheets --}}
     <link rel="stylesheet" href="{{ url(mix('css/dist/all.css')) }}">
+    <link rel="stylesheet" href="{{ url('css/custom-theme.css') }}?v={{ @filemtime(public_path('css/custom-theme.css')) }}">
 
     {{-- page level css --}}
     @stack('css')
@@ -416,6 +417,9 @@
                                         </a>
                                     </li>
 
+                                    @if (view()->exists('custom.asset-tree-nav'))
+                                        @include('custom.asset-tree-nav')
+                                    @else
                                     <?php $status_navs = \App\Models\Statuslabel::where('show_in_nav', '=', 1)->withCount('assets as asset_count')->get(); ?>
                                     @if (count($status_navs) > 0)
                                         @foreach ($status_navs as $status_nav)
@@ -426,6 +430,7 @@
                                                     {{ $status_nav->name }}
                                                     <span class="badge badge-secondary">{{ $status_nav->asset_count }}</span></a></li>
                                         @endforeach
+                                    @endif
                                     @endif
 
 
@@ -1101,6 +1106,7 @@
         <script src="{{ url('js/select2/i18n/'.Helper::mapBackToLegacyLocale(app()->getLocale()).'.js') }}"></script>
 
         {{-- Page level javascript --}}
+        <script src="{{ url('js/custom-ui.js') }}?v={{ @filemtime(public_path('js/custom-ui.js')) }}" nonce="{{ csrf_token() }}"></script>
         @stack('js')
 
         @section('moar_scripts')

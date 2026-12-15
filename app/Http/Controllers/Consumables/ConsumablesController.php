@@ -186,6 +186,11 @@ class ConsumablesController extends Controller
     {
         $this->authorize($consumable);
 
+        // Edited purchase records (supplier / unit price / date / order #): validate first
+        if (class_exists(\App\Services\Custom\OrderLineEditor::class) && ($customErrors = \App\Services\Custom\OrderLineEditor::validate($request, $consumable))) {
+            return redirect()->back()->withInput()->withErrors($customErrors);
+        }
+
         // qty and order_number are intentionally NOT accepted on update.
         // See AccessoriesController::update for rationale. supplier_id is
         // editable again (imperfect single-value semantics accepted for
@@ -216,6 +221,10 @@ class ConsumablesController extends Controller
         session()->put(['redirect_option' => $request->input('redirect_option')]);
 
         if ($consumable->save()) {
+            if (class_exists(\App\Services\Custom\OrderLineEditor::class)) {
+                \App\Services\Custom\OrderLineEditor::apply($request, $consumable);
+            }
+
             return Helper::getRedirectOption($request, $consumable->id, 'Consumables')
                 ->with('success', trans('admin/consumables/message.update.success'));
         }

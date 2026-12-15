@@ -3,6 +3,9 @@
 {{-- Admin-only inventory summary row. Trying to determine the box sizes
 for an unpredictable number of boxes (logged in user can only see accessories,
 nothing else, etc makes for a really awkward display view --}}
+@if (\App\Services\Custom\DashboardTiles::enabled())
+    @include('custom.dashboard-tiles', ['counts' => $counts])
+@else
 <div class="row">
 
     <div class="col-lg-2 col-xs-6">
@@ -114,3 +117,4 @@ nothing else, etc makes for a really awkward display view --}}
     </div>
 
 </div>
+@endif

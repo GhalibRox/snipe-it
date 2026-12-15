@@ -164,7 +164,7 @@ trait HandlesAdjustQuantity
             'order_number' => $orderNumberRaw !== '' ? $orderNumberRaw : null,
             'supplier_id' => $request->filled('supplier_id') ? (int) $request->input('supplier_id') : null,
             'purchase_date' => $request->filled('purchase_date') ? $request->input('purchase_date') : null,
-            'unit_cost' => $request->filled('unit_cost') ? (float) $request->input('unit_cost') : null,
+            'unit_cost' => $request->filled('unit_cost') ? $this->parseMoneyInput($request->input('unit_cost')) : null,
             'currency' => ($currencyRaw !== null && $currencyRaw !== '') ? $currencyRaw : null,
             'notes' => ($noteRaw !== null && $noteRaw !== '') ? $noteRaw : null,
         ];
@@ -251,7 +251,7 @@ trait HandlesAdjustQuantity
             'currency' => $this->trimmedOrNull($request->input('currency')),
             'supplier_id' => $request->filled('supplier_id') ? (int) $request->input('supplier_id') : null,
             'purchase_date' => $request->filled('purchase_date') ? $request->input('purchase_date') : null,
-            'purchase_cost' => $request->filled('purchase_cost') ? (float) $request->input('purchase_cost') : null,
+            'purchase_cost' => $request->filled('purchase_cost') ? $this->parseMoneyInput($request->input('purchase_cost')) : null,
             'notes' => $this->trimmedOrNull($request->input('notes')),
         ];
         $purchaseCost = $orderInputs['purchase_cost'];
@@ -273,6 +273,23 @@ trait HandlesAdjustQuantity
         if ($purchaseCost !== null && (float) $initialLine->price !== $purchaseCost) {
             $initialLine->update(['price' => $purchaseCost]);
         }
+    }
+
+    /**
+     * (float) "1,234.5" is 1.0 in PHP. Values already parsed by a Store*Request arrive as
+     * numbers and pass straight through (re-parsing would break the 1.234,56 format);
+     * strings go through Helper::ParseCurrency for the configured number format.
+     */
+    private function parseMoneyInput(mixed $raw): ?float
+    {
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+        if (is_int($raw) || is_float($raw)) {
+            return (float) $raw;
+        }
+
+        return Helper::ParseCurrency(trim((string) $raw));
     }
 
     private function trimmedOrNull(mixed $raw): ?string

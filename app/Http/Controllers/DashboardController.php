@@ -12,6 +12,7 @@ use App\Models\License;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Session;
 
@@ -48,19 +49,25 @@ class DashboardController extends Controller
         // $counts key.
         $counts = [];
         if (auth()->user()->hasAccess('admin')) {
-            $counts['asset'] = Asset::count();
-            // Accessory / Consumable / Component rows are parents with a
-            // qty column that represents individual units in stock. Show
-            // the sum of units across live non-archived rows instead of
-            // the parent-row count so the dashboard reflects actual
-            // inventory volume. SoftDeletes drops trashed parents, and
-            // notArchived() excludes retired-but-live rows.
-            $counts['accessory'] = (int) Accessory::notArchived()->sum('qty');
-            $counts['license'] = License::assetcount();
-            $counts['consumable'] = (int) Consumable::notArchived()->sum('qty');
-            $counts['component'] = (int) Component::notArchived()->sum('qty');
-            $counts['user'] = Company::scopeCompanyables(auth()->user())->count();
-            $counts['grand_total'] = $counts['asset'] + $counts['accessory'] + $counts['license'] + $counts['consumable'];
+            // tile counts cached for 60 s per user (counts are company-scoped per user)
+            $counts = Cache::remember('custom:dash-counts:'.auth()->id(), 60, function () {
+                $counts = [];
+                $counts['asset'] = Asset::count();
+                // Accessory / Consumable / Component rows are parents with a
+                // qty column that represents individual units in stock. Show
+                // the sum of units across live non-archived rows instead of
+                // the parent-row count so the dashboard reflects actual
+                // inventory volume. SoftDeletes drops trashed parents, and
+                // notArchived() excludes retired-but-live rows.
+                $counts['accessory'] = (int) Accessory::notArchived()->sum('qty');
+                $counts['license'] = License::assetcount();
+                $counts['consumable'] = (int) Consumable::notArchived()->sum('qty');
+                $counts['component'] = (int) Component::notArchived()->sum('qty');
+                $counts['user'] = Company::scopeCompanyables(auth()->user())->count();
+                $counts['grand_total'] = $counts['asset'] + $counts['accessory'] + $counts['license'] + $counts['consumable'];
+
+                return $counts;
+            });
         }
 
         if ((! file_exists(storage_path().'/oauth-private.key')) || (! file_exists(storage_path().'/oauth-public.key'))) {
