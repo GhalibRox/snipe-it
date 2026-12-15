@@ -173,6 +173,24 @@
       }, 30);
     });
   }
+  /* ---------------- 3b. Remembered page past the end ----------------
+     Tables remember their page number. Opening a filtered list (e.g. one category)
+     after browsing deep into the full list asks for a page that doesn't exist: the
+     server returns no rows but a total above zero, and the table shows "No matching
+     records". Go back to page 1 once when that happens. */
+  if ($) {
+    $(document).on('load-success.bs.table', 'table', function (e, data) {
+      var $t = $(this);
+      if (data && data.total > 0 && Array.isArray(data.rows) && data.rows.length === 0) {
+        if ($t.data('custom-repaged')) { return; }
+        $t.data('custom-repaged', true);
+        setTimeout(function () { try { $t.bootstrapTable('selectPage', 1); } catch (err) { /* not a bootstrap-table */ } }, 0);
+      } else {
+        $t.removeData('custom-repaged');
+      }
+    });
+  }
+
   /* ---------------- 4. Instant navigation: prefetch on hover ---------------- */
   // Speculation Rules (Chrome/Edge): fetch a same-origin page when the pointer rests on its
   // link (~200 ms), so the click lands on an already-loaded page. GET pages only; anything
