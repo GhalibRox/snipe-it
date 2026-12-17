@@ -1,0 +1,97 @@
+name: Upstream compatibility
+
+# Answers one question on a schedule: if upstream master were merged into
+# this fork today, would it merge cleanly and would everything still work?
+# It never pushes anything. A red run means: look before the next upgrade.
+
+on:
+  schedule:
+    - cron: "17 3 * * 1" # Mondays 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-compatibility
+  cancel-in-progress: true
+
+jobs:
+  merge-and-test:
+    # only meaningful in a fork
+    if: github.repository != 'grokability/snipe-it'
+    runs-on: ubuntu-latest
+    name: Merge upstream master and test
+
+    steps:
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: "8.3"
+          coverage: none
+          ini-values: memory_limit=1G
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Merge upstream master (local only, never pushed)
+        run: |
+          git config user.name "upstream-check"
+          git config user.email "upstream-check@users.noreply.github.com"
+          git remote add upstream https://github.com/grokability/snipe-it.git
+          git fetch --no-tags --filter=blob:none upstream master
+          echo "Fork:     $(git rev-parse --short HEAD)"
+          echo "Upstream: $(git rev-parse --short upstream/master) ($(git rev-list --count HEAD..upstream/master) commits not in the fork yet)"
+          if ! git merge --no-edit upstream/master; then
+            echo "::error::Upstream master no longer merges cleanly into the fork."
+            echo "Conflicting files:"
+            git diff --name-only --diff-filter=U
+            exit 1
+          fi
+
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: |
+          echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-8.3-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-8.3-composer-
+
+      - name: Copy .env
+        run: |
+          cp -v .env.testing.example .env
+          cp -v .env.testing.example .env.testing
+
+      - name: Create database file
+        run: touch database/database.sqlite
+
+      - name: Install Dependencies
+        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+
+      - name: Generate key
+        run: php artisan key:generate
+
+      - name: Setup Passport
+        run: php artisan passport:keys
+
+      - name: Directory Permissions
+        run: |
+          chmod -R 777 storage bootstrap/cache
+          chmod 600 storage/oauth-private.key storage/oauth-public.key
+
+      - name: Fork guard tests on the merged code
+        env:
+          DB_CONNECTION: sqlite
+        run: php artisan test tests/Feature/Custom
+
+      - name: Full test suite on the merged code
+        env:
+          DB_CONNECTION: sqlite
+          LOG_CHANNEL: single
+          LOG_LEVEL: debug
+        run: php artisan test --parallel

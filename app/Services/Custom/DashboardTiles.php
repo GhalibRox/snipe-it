@@ -35,7 +35,8 @@ class DashboardTiles
 
     public static function config(): array
     {
-        $path = storage_path('app/'.self::FILE);
+        // overridable so the parallel test suite never shares one file on disk
+        $path = (string) config('custom.dashboard_tiles_file', storage_path('app/'.self::FILE));
         if (! is_file($path)) {
             return [];
         }
