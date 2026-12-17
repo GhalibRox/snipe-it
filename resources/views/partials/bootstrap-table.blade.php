@@ -530,7 +530,11 @@
                 }
 
                 var colMap = {};
-                this.columns.forEach(c => colMap[c.field] = c.title);
+                // Decode HTML entities from the cached column title so a
+                // custom field name with an ampersand or other HTML
+                // special renders as the user-typed literal text in the
+                // pill.
+                this.columns.forEach(c => colMap[c.field] = $('<div/>').html(c.title || c.field).text().trim());
                 var op = this.getAdvancedSearchOperator();
                 var html = '<span class="label label-warning" style="font-size: 12px; margin-right:6px;display:inline-block;margin-bottom:6px; padding: 4px;">' +
                     advancedSearchOperatorLabel + ': ' + (op === 'or' ? advancedSearchOrText : advancedSearchAndText) + '</span>';
@@ -1371,6 +1375,16 @@
                     var instance = arguments[arguments.length - 1];
                     if (instance && instance.$el) {
                         clearBootstrapTableLoadError(instance);
+
+                        // Disable browser spellcheck / autocorrect /
+                        // autocapitalize / autocomplete on every search
+                        var $wrap = instance.$el.closest('.bootstrap-table');
+                        $wrap.find('.search input, .filter-control input, input.column-search-input').attr({
+                            spellcheck: 'false',
+                            autocorrect: 'off',
+                            autocapitalize: 'off',
+                            autocomplete: 'off',
+                        });
                     }
                 },
                 onPostBody: function () {
@@ -3475,7 +3489,26 @@
                 // Suppress the disabled-delete on already-deleted
                 // rows. Those render the Restore button in its place for things that have soft-deletes.
                 if ((row.available_actions) && (row.available_actions.restore != true)) {
-                    actions += '<span data-tooltip="true" title="{{ trans('general.cannot_be_deleted') }}"><a class="btn btn-danger btn-sm delete-asset disabled hidden-print" onClick="return false;"><x-icon type="delete" class="fa-fw" /><span class="sr-only">{{ trans('general.cannot_be_deleted') }}</span></a></span>&nbsp;';
+                    // Global-lookup destroy Actions (manufacturer,
+                    // supplier, category, statuslabel, department,
+                    // depreciation) count references across every
+                    // tenant under FMCS. The shared-lookup
+                    // tooltip applies when the viewer is a non-
+                    // superuser under FMCS and every tenant-scoped
+                    // count on the row is zero. The generic tooltip
+                    // covers every other case.
+                    var tooltip = '{{ trans('general.cannot_be_deleted') }}';
+                    @if (\App\Models\Company::isFullMultipleCompanySupportEnabled() && ! auth()->user()?->isSuperUser())
+                    var allTenantCountsZero = Object.keys(row).filter(function (k) {
+                        return k.endsWith('_count');
+                    }).every(function (k) {
+                        return row[k] === 0;
+                    });
+                    if (allTenantCountsZero) {
+                        tooltip = '{{ trans('general.cannot_be_deleted_shared_lookup') }}';
+                    }
+                    @endif
+                        actions += '<span data-tooltip="true" title="' + tooltip + '"><a class="btn btn-danger btn-sm delete-asset disabled hidden-print" onClick="return false;"><x-icon type="delete" class="fa-fw" /><span class="sr-only">' + tooltip + '</span></a></span>&nbsp;';
                 }
 
             }
@@ -4470,9 +4503,10 @@
 
             var field_column = this.title;
 
-            // Pull out any HTMl that might be passed via the presenter
-            // (for example, the locked icon for encrypted fields)
-            var field_column_plain = field_column.replace(/<(?:.|\n)*?> ?/gm, '');
+        // Pull out any HTML that might be passed via the presenter
+        // (for example, the locked icon for encrypted fields), then
+        // decode the five HTML entities Laravel's e() handles.
+        var field_column_plain = field_column.replace(/<(?:.|\n)*?> ?/gm, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&amp;/g, '&');
             if ((row.custom_fields) && (row.custom_fields[field_column_plain])) {
 
                 // If the field type needs special formatting, do that here
