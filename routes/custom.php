@@ -10,7 +10,7 @@ use App\Http\Controllers\Custom\LowStockController;
 use Illuminate\Support\Facades\Route;
 use Tabuna\Breadcrumbs\Trail;
 
-Route::group(['prefix' => 'admin/asset-tree', 'middleware' => ['auth', 'authorize:superuser']], function () {
+Route::group(['prefix' => 'admin/asset-tree', 'middleware' => ['auth', 'can:superuser']], function () {
     Route::get('/', [AssetTreeController::class, 'edit'])
         ->name('custom.asset-tree.edit')
         ->breadcrumbs(fn (Trail $trail) => $trail->parent('settings.index')
@@ -21,7 +21,7 @@ Route::group(['prefix' => 'admin/asset-tree', 'middleware' => ['auth', 'authoriz
 
 // Label preview: render any label template for given asset tags WITHOUT changing settings
 //   /admin/label-preview?template=Tapes\Custom\ZT411_60x30mm_300dpi&tags=ASSET-TAG-1,ASSET-TAG-2
-Route::middleware(['auth', 'authorize:superuser'])->get('admin/label-preview', function (\Illuminate\Http\Request $request) {
+Route::middleware(['auth', 'can:superuser'])->get('admin/label-preview', function (\Illuminate\Http\Request $request) {
     $settings = \App\Models\Setting::getSettings();
     $template = (string) $request->query('template', $settings->label2_template);
     abort_unless(\App\Models\Labels\Label::find($template), 404, 'Unknown label template');

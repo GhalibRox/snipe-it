@@ -46,6 +46,9 @@ class CustomFeaturesTest extends TestCase
 
     public function test_sign_in_page_loads_the_theme_and_its_script(): void
     {
+        // with no users at all, Snipe-IT sends /login to the setup wizard
+        User::factory()->create();
+
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('css/custom-theme.css', false)
@@ -109,6 +112,13 @@ class CustomFeaturesTest extends TestCase
         $this->actingAs($admin)->get(route('custom.asset-tree.edit'))->assertForbidden();
         $this->actingAs($admin)->post(route('custom.asset-tree.save'), [])->assertForbidden();
         $this->actingAs($admin)->post(route('custom.asset-tree.reset'))->assertForbidden();
+    }
+
+    public function test_label_preview_is_for_superusers_only(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route('custom.label-preview'))
+            ->assertForbidden();
     }
 
     public function test_low_stock_page_is_for_admins_only(): void
