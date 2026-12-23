@@ -17,6 +17,15 @@ class StorageProxyController extends Controller
      */
     public function show(string $path): Response|StreamedResponse
     {
+        // Short-circuit for non-S3 installs. The route stays registered
+        // so test setup stays uniform, but when the feature flag is off
+        // the proxy isn't a feature of this install and a direct hit
+        // from a scanner or stale link should 404 immediately without
+        // touching the disk.
+        if (! config('filesystems.public_s3_proxy')) {
+            abort(404);
+        }
+
         if ($this->hasPathTraversalSegments($path)) {
             abort(404);
         }
@@ -44,7 +53,7 @@ class StorageProxyController extends Controller
             $path = substr($path, strlen($root) + 1);
         }
 
-        if (! $disk->exists($path)) {
+        if (! $disk->fileExists($path)) {
             abort(404);
         }
 
@@ -89,16 +98,35 @@ class StorageProxyController extends Controller
         return false;
     }
 
+    /**
+     * Reject any non-canonical path shape before we trust the private-
+     * prefix denylist. A substring `../` check won't cut it, since
+     * Flysystem's path normalizer strips dot and empty segments
+     * (`./private_uploads/x`, `.//private_uploads/x`, `/./a/b`) before
+     * the underlying bucket read, so a path that never contains `..`
+     * can still resolve to a private prefix once normalization runs.
+     * Explode on `/` and refuse any segment that is empty, `.`, or
+     * `..`, plus NUL bytes and leading slashes. A canonical request
+     * for a legitimate public asset never contains any of these.
+     */
     private function hasPathTraversalSegments(string $path): bool
     {
         $normalizedPath = str_replace('\\', '/', $path);
 
-        return str_contains($normalizedPath, "\0")
-            || str_starts_with($normalizedPath, '/')
-            || str_contains($normalizedPath, '../')
-            || str_contains($normalizedPath, '/..')
-            || str_ends_with($normalizedPath, '/..')
-            || $normalizedPath === '..';
+        if (str_contains($normalizedPath, "\0")) {
+            return true;
+        }
+        if (str_starts_with($normalizedPath, '/')) {
+            return true;
+        }
+
+        foreach (explode('/', $normalizedPath) as $segment) {
+            if ($segment === '' || $segment === '.' || $segment === '..') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
