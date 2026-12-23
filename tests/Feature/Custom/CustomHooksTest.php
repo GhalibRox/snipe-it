@@ -21,6 +21,8 @@ class CustomHooksTest extends TestCase
         'resources/views/blade/dashboard/top-boxes.blade.php' => ["@include('custom.dashboard-tiles'"],
         'resources/views/dashboard.blade.php' => ['js/custom-status-chart.js'],
         'resources/views/hardware/index.blade.php' => ["@includeIf('custom.asset-filter-chip')", "'category_id' =>"],
+        // Not a fork line: the theme finds the detail photo by its inline 300px cap.
+        'resources/views/blade/info-panel/index.blade.php' => ['class="img-responsive img-thumbnail"', '300px; margin-bottom'],
         'resources/views/livewire/alert-menu.blade.php' => ["@include('custom.alert-menu-items')"],
         'resources/views/accessories/edit.blade.php' => ["@include('custom.order-lines-editor')"],
         'resources/views/components/edit.blade.php' => ["@include('custom.order-lines-editor')"],

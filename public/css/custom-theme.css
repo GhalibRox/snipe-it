@@ -997,8 +997,12 @@ html[data-theme="dark"]  { --x-brand-btn: linear-gradient(135deg, #3b82f6, #1d4e
 
 /* ---------- 17c. Asset detail photo: larger ----------
    Snipe-IT caps it with an inline "max-width/max-height: 300px !important", which no
-   stylesheet can override; zoom scales the capped box instead (300 -> 360px). */
-.box-profile img.img-thumbnail[style*="max-width: 300px"] {
+   stylesheet can override; zoom scales the capped box instead (300 -> 360px).
+   That cap plus "width: 100%" stretched tall photos into a square, so keep the frame
+   full width and fit the photo inside it. "300px" matches the old and new markup. */
+.box-profile img.img-thumbnail[style*="300px"] {
+  width: 100% !important;
+  object-fit: contain;
   border-radius: 8px !important;
   padding: 6px !important;
   background: var(--x-surface-2) !important;
@@ -1006,8 +1010,11 @@ html[data-theme="dark"]  { --x-brand-btn: linear-gradient(135deg, #3b82f6, #1d4e
   box-shadow: var(--x-shadow-sm);
 }
 @media (min-width: 992px) {
-  .box-profile img.img-thumbnail[style*="max-width: 300px"] { zoom: 1.2; }
+  .box-profile img.img-thumbnail[style*="300px"] { zoom: 1.2; }
 }
+
+/* Avatars that are not exactly square: crop, do not squash */
+.main-header .user-image { object-fit: cover; }
 
 /* ---------- 17e. Low-stock bell dropdown ---------- */
 .navbar-nav > .tasks-menu > .dropdown-menu { width: 380px !important; }
